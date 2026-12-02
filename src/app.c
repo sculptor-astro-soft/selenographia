@@ -852,6 +852,7 @@ static gboolean on_expose(GtkWidget *w, GdkEventExpose *e, App *a)
         a->mo.names = a->st.names;
         a->mo.terminator = a->st.terminator;
         a->mo.libration = a->st.libration;
+        a->mo.schematic = !a->st.realistic;
         a->mo.cartouche = !a->full;
         moonmap_draw(cr, W, H, &a->moon, &a->fs, &a->mo, &a->mcache);
     }
@@ -1307,6 +1308,7 @@ typedef struct { const char *name; size_t off; } Toggle;
 static const Toggle TOGGLES[] = {
     { "Grid", offsetof(Settings, grid) }, { "Craters", offsetof(Settings, craters) }, { "Names", offsetof(Settings, names) },
     { "Terminator", offsetof(Settings, terminator) }, { "Libration", offsetof(Settings, libration) },
+    { "Realistic", offsetof(Settings, realistic) },
     { "SouthUp", offsetof(Settings, south_up) }, { "Mirror", offsetof(Settings, mirror) }, { "Night", offsetof(Settings, night) },
 };
 
@@ -1387,6 +1389,7 @@ static const GtkToggleActionEntry TOGGLE_ACTIONS[] = {
     { "Names", NULL, N_("_Nombres"), NULL, N_("Nombres de la IAU (B)"), G_CALLBACK(act_toggle), TRUE },
     { "Terminator", NULL, N_("_Terminador"), NULL, N_("El límite entre el día y la noche lunar (T)"), G_CALLBACK(act_toggle), TRUE },
     { "Libration", NULL, N_("_Libración"), NULL, N_("La flecha en el limbo que se asoma"), G_CALLBACK(act_toggle), TRUE },
+    { "Realistic", NULL, N_("Luna _realista (LRO)"), NULL, N_("El mosaico de la NASA con relieve, o la Luna esquemática (R)"), G_CALLBACK(act_toggle), TRUE },
     { "SouthUp", "sl-south", N_("_Sur arriba"), NULL, N_("Norte o sur arriba (S)"), G_CALLBACK(act_toggle), FALSE },
     { "Mirror", "sl-mirror", N_("_Espejo E-O (diagonal)"), NULL, N_("La imagen espejada por la diagonal (E)"), G_CALLBACK(act_toggle), FALSE },
     { "Night", "sl-night", N_("Visión _nocturna"), "F12", N_("Rojo sobre negro (V o F12)"), G_CALLBACK(act_toggle), FALSE },
@@ -1406,7 +1409,7 @@ static const char *UI =
     "<menu action='ImageMenu'><menuitem action='Limb'/><menuitem action='LimbFree'/><separator/><menuitem action='Mark'/>"
     "<menuitem action='ClearTies'/><separator/><menuitem action='RemoveImage'/></menu>"
     "<menu action='MapMenu'><menuitem action='Now'/><separator/><menuitem action='Grid'/><menuitem action='Craters'/>"
-    "<menuitem action='Names'/><menuitem action='Terminator'/><menuitem action='Libration'/><separator/>"
+    "<menuitem action='Names'/><menuitem action='Terminator'/><menuitem action='Libration'/><menuitem action='Realistic'/><separator/>"
     "<menuitem action='SouthUp'/><menuitem action='Mirror'/><separator/><menuitem action='ExportMap'/></menu>"
     "<menu action='ViewMenu'><menuitem action='ViewMap'/><menuitem action='ViewImage'/><separator/>"
     "<menuitem action='ZoomIn'/><menuitem action='ZoomOut'/><menuitem action='ZoomFit'/><separator/>"
@@ -1493,6 +1496,7 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
     case GDK_k: case GDK_K: t = "Craters"; break;
     case GDK_b: case GDK_B: t = "Names"; break;
     case GDK_t: case GDK_T: t = "Terminator"; break;
+    case GDK_r: case GDK_R: t = "Realistic"; break;
     case GDK_s: case GDK_S: t = "SouthUp"; break;
     case GDK_e: case GDK_E: t = "Mirror"; break;
     case GDK_v: case GDK_V: t = "Night"; break;

@@ -623,7 +623,7 @@ void sl_keys_dialog(App *a)
         { "[ / ]", N_("una hora antes / después") }, { "{ / }", N_("un día antes / después") },
         { "S", N_("norte o sur arriba") }, { "E", N_("espejo Este-Oeste (diagonal)") },
         { "G", N_("grilla selenográfica") }, { "T", N_("terminador") }, { "K", N_("contornos de cráteres") },
-        { "B", N_("nombres") }, { "/", N_("buscar una formación") },
+        { "B", N_("nombres") }, { "R", N_("Luna realista (LRO) o esquemática") }, { "/", N_("buscar una formación") },
         { "+ / − / 0", N_("acercar / alejar / todo; la rueda también acerca") }, { N_("Flechas"), N_("mover") },
         { "N", N_("observación nueva") }, { "I / D", N_("importar imágenes / dibujos") },
         { N_("Tab / Mayús+Tab"), N_("imagen siguiente / anterior") },

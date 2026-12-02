@@ -266,7 +266,7 @@ static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeat
     unsigned char *data = cairo_image_surface_get_data(s);
     int stride = cairo_image_surface_get_stride(s);
     memset(data, 0, (size_t)stride * (size_t)h);
-    int real = TEX.alb != NULL;
+    int real = TEX.alb != NULL && !o->schematic;
     Dark *dk = NULL;
     int nd = real ? 0 : dark_list(fs, &dk);
     double u[3];
@@ -522,7 +522,7 @@ static void draw_features(cairo_t *cr, int w, int h, const SlMoon *m, const SlFe
             small_circle(c, ang, p, rpx > 30 ? 49 : 25);
             double alt = sl_sun_alt_at(m, f->lon, f->lat);
             /* Sobre la textura real los cráteres ya se ven: el contorno solo los marca, muy tenue. */
-            double k = TEX.alb && o->shade ? 0.35 : 1.0;
+            double k = TEX.alb && o->shade && !o->schematic ? 0.35 : 1.0;
             if (o->night) cairo_set_source_rgba(cr, 0.7, 0.05, 0.02, (alt > 0 ? 0.5 : 0.35) * k);
             else if (o->print) cairo_set_source_rgba(cr, 0.1, 0.1, 0.1, 0.5 * k);
             else if (alt > 0) cairo_set_source_rgba(cr, 0.16, 0.15, 0.14, 0.42 * k);
@@ -726,7 +726,7 @@ void moonmap_draw(cairo_t *cr, int w, int h, const SlMoon *m, const SlFeatures *
     cairo_paint(cr);
 
     double key[12] = { w, h, m->jd, m->l, m->P, o->zoom, o->pan_xi, o->pan_eta,
-                       o->south_up * 2 + o->mirror, o->night * 2 + o->print, m->sun_l, (double)(fs ? fs->n : 0) };
+                       o->south_up * 2 + o->mirror, o->night * 2 + o->print + 4 * o->schematic, m->sun_l, (double)(fs ? fs->n : 0) };
     if (o->shade) {
         cairo_surface_t *sh = NULL;
         double ox = 0, oy = 0;

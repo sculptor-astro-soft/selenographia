@@ -22,6 +22,7 @@ void settings_default(Settings *s)
     s->names = 1;
     s->terminator = 1;
     s->libration = 1;
+    s->realistic = 1;
     s->tonight_min_km = 20;
     s->tonight_max_alt = 8;
     snprintf(s->observer, sizeof s->observer, "%s", g_get_real_name());
@@ -79,6 +80,7 @@ void settings_load(Settings *s)
         s->names = geti(k, "map", "names", s->names);
         s->terminator = geti(k, "map", "terminator", s->terminator);
         s->libration = geti(k, "map", "libration", s->libration);
+    s->realistic = geti(k, "map", "realistic", s->realistic);
         s->tonight_min_km = getd(k, "map", "tonight_min_km", s->tonight_min_km);
         s->tonight_max_alt = getd(k, "map", "tonight_max_alt", s->tonight_max_alt);
     }
@@ -109,6 +111,7 @@ void settings_save(const Settings *s)
     g_key_file_set_integer(k, "map", "names", s->names);
     g_key_file_set_integer(k, "map", "terminator", s->terminator);
     g_key_file_set_integer(k, "map", "libration", s->libration);
+    g_key_file_set_integer(k, "map", "realistic", s->realistic);
     g_key_file_set_double(k, "map", "tonight_min_km", s->tonight_min_km);
     g_key_file_set_double(k, "map", "tonight_max_alt", s->tonight_max_alt);
     gsize len;

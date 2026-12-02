@@ -29,6 +29,7 @@ typedef struct {
     int    grid, craters, names, terminator, cartouche, shade, libration;
     int    selected;          /* formación marcada, −1 ninguna */
     double name_scale;        /* tamaño de los nombres (1 normal) */
+    int    schematic;         /* 1: la Luna esquemática (mares como manchas) en vez del mosaico LRO */
     int    draft;             /* 1: arrastrando (se corre lo ya calculado); 2: vista previa gruesa */
 } MapOpts;
 

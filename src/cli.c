@@ -25,6 +25,7 @@ static void usage(FILE *f)
         "                              semidiámetro, salida y puesta\n"
         "  --map ARCHIVO.png [FECHA]   mapa de la Luna de ese momento\n"
         "        [--size PX] [--south | --north] [--mirror] [--grid] [--print] [--night]\n"
+        "        [--schematic]  (la Luna esquemática en vez del mosaico LRO)\n"
         "        [--zoom Z] [--center FORMACIÓN]\n"
         "  --tonight [FECHA]           formaciones cerca del terminador (sombras largas)\n"
         "        [--min KM] [--max-alt GRADOS]\n"
@@ -295,6 +296,7 @@ int sl_cli_run(int argc, char **argv)
         mo.grid = flag(argc, argv, "--grid");
         mo.print = flag(argc, argv, "--print");
         mo.night = flag(argc, argv, "--night");
+        mo.schematic = flag(argc, argv, "--schematic") || !st.realistic;
         const char *z = opt(argc, argv, "--zoom"), *c = opt(argc, argv, "--center"), *sz = opt(argc, argv, "--size");
         if (z) mo.zoom = fmax(0.5, atof(z));
         if (c) {
