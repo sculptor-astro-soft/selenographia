@@ -14,6 +14,10 @@ Uranographia, Photometria, Astrographia y Heliographia:
   registra solo para el programa, así se ven igual aunque no estén instaladas. Se instalan en `DATADIR/fonts`.
 - `src/i18n.c`, `src/i18n.h`, `core/gettext.h` — los idiomas: el texto se escribe en español y se marca
   con `_()`; inglés, francés y portugués van en `po/<idioma>.po`. Ver el `po/README` de cualquiera de las otras apps.
+- `src/app_icon.c`, `src/app_icon.h` — el ícono de la ventana y de la barra de tareas: la constelación de
+  Sculptor, igual en las cinco apps. `src/app_icon_img.h` lo trae compilado en varios tamaños; `art/icon/`
+  tiene los PNG (16 a 256 px) y el SVG, que `make install` pone en el tema hicolor como `sculptor-astro-soft`
+  (el `.desktop` usa `Icon=sculptor-astro-soft`). Se rehace con `python3 tools/app_icon.py art/icon`.
 
 En `main()`:
 
@@ -21,9 +25,11 @@ En `main()`:
 #include "i18n.h"
 #include "splash.h"
 #include "splash_img.h"
+#include "app_icon.h"
 
 i18n_init(LOCALEDIR);            /* antes de gtk_init */
 gtk_init(&argc, &argv);
+app_icon_init();                 /* antes de la primera ventana */
 const SplashText st = { "Selenographia", "The Moon, mapped and observed",   /* lema provisorio */
     N_("…una línea sobre la app…"), VERSION };
 splash_show(splash_png, sizeof splash_png, &st);
