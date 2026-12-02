@@ -1,41 +1,126 @@
-# selenographia
-Lunar charts, ephemeris and observation cards for amateurs and students. C + GTK2, GPL v3
+# Selenographia
 
-## Presentación al iniciar (lista para usar)
+*The Moon, mapped and observed*
 
-Lo común a las apps de escritorio de Sculptor Astro Soft ya está en el repositorio, igual que en
-Uranographia, Photometria, Astrographia y Heliographia:
+**Selenographia** es la app de la Luna de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft) para el
+escritorio Unix: la efeméride lunar calculada en el programa, un mapa de la Luna tal como se ve en ese momento
+(con la libración y el terminador) con los nombres de la IAU, y las fichas de cada observación, con sus imágenes y
+dibujos ubicados sobre la Luna para leer coordenadas selenográficas y ver los nombres sobre la propia imagen.
 
-- `art/splash/selenographia.svg` — el medallón (la Luna creciente en el aro de astrolabio de la
-  familia), con sus PNG de 168 y 336 px. Se genera con `tools/splash_art.py` de Uranographia.
-- `src/splash.c`, `src/splash.h` — la ventana de presentación; `src/splash_img.h` es el medallón
-  compilado dentro del programa (`python3 tools/png2c.py art/splash/selenographia-168.png src/splash_img.h`).
-- `data/fonts/` — Marcellus SC y EB Garamond itálica (SIL OFL, con sus licencias); `splash.c` las
-  registra solo para el programa, así se ven igual aunque no estén instaladas. Se instalan en `DATADIR/fonts`.
-- `src/i18n.c`, `src/i18n.h`, `core/gettext.h` — los idiomas: el texto se escribe en español y se marca
-  con `_()`; inglés, francés y portugués van en `po/<idioma>.po`. Ver el `po/README` de cualquiera de las otras apps.
-- `src/app_icon.c`, `src/app_icon.h` — el ícono de la ventana y de la barra de tareas: la constelación de
-  Sculptor, igual en las cinco apps. `src/app_icon_img.h` lo trae compilado en varios tamaños; `art/icon/`
-  tiene los PNG (16 a 256 px) y el SVG, que `make install` pone en el tema hicolor como `sculptor-astro-soft`
-  (el `.desktop` usa `Icon=sculptor-astro-soft`). Se rehace con `python3 tools/app_icon.py art/icon`.
+Es la quinta de la familia de escritorio, junto con
+[Uranographia](https://github.com/sculptor-astro-soft/uranographia) (mapas estelares),
+[Photometria](https://github.com/sculptor-astro-soft/photometria) (procesamiento y fotometría),
+[Astrographia](https://github.com/sculptor-astro-soft/astrographia) (astrometría) y
+[Heliographia](https://github.com/sculptor-astro-soft/heliographia) (manchas solares). Está pensada para
+aficionados y para estudiantes de liceo y de los primeros años de facultad.
 
-En `main()`:
+Está escrita en C con GTK2 y Cairo, sin otras dependencias. Compila en Slackware 15.0 (también de 32 bits) y en
+cualquier Linux o BSD con GTK 2.24.
 
-```c
-#include "i18n.h"
-#include "splash.h"
-#include "splash_img.h"
-#include "app_icon.h"
+![Selenographia 0.1: la Luna del 20 de diciembre de 2026 desde Montevideo, sur arriba](docs/captura.png)
 
-i18n_init(LOCALEDIR);            /* antes de gtk_init */
-gtk_init(&argc, &argv);
-app_icon_init();                 /* antes de la primera ventana */
-const SplashText st = { "Selenographia", "The Moon, mapped and observed",   /* lema provisorio */
-    N_("…una línea sobre la app…"), VERSION };
-splash_show(splash_png, sizeof splash_png, &st);
-splash_step(0.3, _("Leyendo…"));
-/* … armar la ventana … */
-splash_close();
+## Qué hace (versión 0.1, en desarrollo)
+
+- **Efeméride lunar local**, sin internet (J. Meeus, *Astronomical Algorithms*, caps. 47, 48 y 53): posición,
+  distancia y semidiámetro, fase, fracción iluminada y edad, **colongitud** y latitud del Sol, **libraciones**
+  óptica y física, ángulo del eje, altura del Sol sobre cualquier punto de la Luna, salida, tránsito y puesta.
+  Desde el **sitio** del observador (Preferencias): la libración y el semidiámetro topocéntricos difieren de los
+  geocéntricos hasta ~1° y ~1.8 %. Verificada contra los ejemplos 47.a, 48.a y 53.a del libro.
+- **Mapa ortográfico de la Luna del momento**, con la libración y la iluminación: terminador, mares esquemáticos,
+  contornos de cráteres, grilla selenográfica, y los **nombres IAU** según el acercamiento. Los que están cerca
+  del terminador (sombras largas) salen en dorado. Norte o sur arriba (hemisferio sur), espejo de la diagonal, una
+  flecha en el limbo que la libración deja asomar y un cartucho con los datos. Hora con «Ahora», ±1 h y ±1 día.
+- **Para mirar ahora**: la lista de formaciones con el Sol entre 0° y 8° de altura, de mayor a menor.
+- **Buscar** una formación por nombre (también los nombres en inglés de los mares: *Sea of Crises*); al elegirla se
+  centra el mapa y abajo salen su tipo, diámetro, coordenadas, la altura del Sol y las fechas de su próximo
+  amanecer y atardecer (por colongitud).
+- **Nomenclatura completa**: las 9087 formaciones del Gazetteer of Planetary Nomenclature (IAU/USGS, dominio
+  público), cara oculta incluida (la libración deja ver una franja) y los cráteres satélite (*Copernicus A*).
+- **Observaciones con fichas**: fecha y hora UT, un instrumento por observación, sitio, seeing (Antoniadi I–V),
+  transparencia, zona, notas; sus **imágenes** (FITS, PNG, JPG, TIFF, BMP) y **dibujos al ocular**. Fichas con
+  miniatura, agrupables por fecha, instrumento o colongitud. **Sello** (C): después solo se agregan notas fechadas.
+- **Ubicar cada imagen sobre la Luna**:
+  - **por el limbo** con el radio fijo (semidiámetro de la efeméride ÷ escala del instrumento), con RANSAC para
+    descartar el terminador: el centro sale a una fracción de píxel; una formación marcada da el giro;
+  - **por formaciones**: dos formaciones con nombre marcadas en la imagen (clic y elegir el nombre); con tres o
+    más se detecta también si la imagen está espejada. En afocal o en dibujos, donde la escala no se conoce,
+    la escala sale de las formaciones (o del limbo con radio libre si se ve casi entero).
+  Con eso, **coordenadas selenográficas y altura del Sol bajo el puntero** y los **nombres sobre la propia
+  imagen**, con los contornos de los cráteres en perspectiva.
+- **Una tecla por control** (F1 las lista), **visión nocturna** (V o F12), **pantalla completa** (P o F11).
+- Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
+
+## Línea de comandos
+
+Todo lo que se hace en lote también funciona sin ventana (y sin DISPLAY):
+
+```
+selenographia --ephem "2026-12-20 23:30" --site -34.90,-56.17
+selenographia --map luna.png "2026-12-20 23:30" --south --size 1600
+selenographia --map plato.png --zoom 4 --center Plato --grid
+selenographia --tonight                          # formaciones cerca del terminador ahora
+selenographia --feature Copernicus               # datos, Sol, próximo amanecer y atardecer
+selenographia --search "sea of"                  # buscar por nombre
+selenographia --colong 20.1 --count 6            # próximas fechas con esa iluminación
+selenographia --new-instrument "Refractor 80 f/15 + SV205" --focal 1200 --pixel 1.45 --sensor 3264x2448 --mirror
+selenographia --new --instrument refractor-80-f-15-sv205 --date "2026-12-20 23:30" --target Copernicus \
+              --import sesion/*.fits --drawing dibujo.jpg
+selenographia --mark 2026-12-20_2330_refractor-80-f-15-sv205 2 Copernicus 802 600
+selenographia --list
+selenographia --show 2026-12-20_2330_refractor-80-f-15-sv205
+selenographia --seal 2026-12-20_2330_refractor-80-f-15-sv205
+selenographia --open 2026-12-20_2330_refractor-80-f-15-sv205 --image 2   # abre la ventana ahí
 ```
 
-Compilar con `-DGETTEXT_PACKAGE='"selenographia"' -DDATADIR=… -DLOCALEDIR=…` y GTK 2.
+Fechas en UT; `--site LAT,LON[,ALT]` (longitud Este positiva) o el sitio de Preferencias; `--geocentric` sin sitio;
+`--data DIR` usa otra carpeta de datos.
+
+## Datos
+
+```
+~/.config/selenographia/desktop.ini        preferencias (orientación, observador, sitio, capas del mapa)
+~/.local/share/selenographia/
+  instruments.json
+  observations/2026-12-20_2330_refractor-80-f-15-sv205/
+    observation.json   la ficha: datos, efeméride del momento, imágenes con su ubicación y formaciones marcadas
+    thumb.png          miniatura de la ficha
+    cache/             miniaturas de las imágenes
+```
+
+Sin base de datos: la lista de fichas se arma recorriendo las carpetas. Las imágenes no se copian; la ficha guarda
+su ruta.
+
+## Compilar
+
+```
+make            # programa
+make test       # pruebas del núcleo, sin GTK (efeméride contra Meeus, ubicación, limbo, fichas)
+make asan       # las mismas con AddressSanitizer y UBSan
+make install    # PREFIX=/usr/local; DESTDIR para paquetes. Sin «install -D»: anda con el install de los BSD
+```
+
+Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99. En Slackware 15.0 está todo;
+en Debian/Ubuntu: `apt install build-essential libgtk2.0-dev gettext`. Hay un SlackBuild en `slackware/`.
+
+`tests/mkmoon DIR` genera tres imágenes lunares sintéticas (FITS) con la ubicación conocida, para probar el
+limbo y la ubicación por formaciones; imprime dónde están algunas formaciones en cada una.
+
+`tools/gazetteer.py` regenera `data/moon/features.tsv` desde el archivo oficial `MOON_nomenclature_center_pts.zip`
+del Gazetteer (https://planetarynames.wr.usgs.gov/GIS_Downloads).
+
+## Créditos
+
+- Efeméride: J. Meeus, *Astronomical Algorithms*, 2.ª ed. (Willmann-Bell, 1998); tablas 47.A y 47.B tomadas de
+  [soniakeys/meeus](https://github.com/soniakeys/meeus) (MIT) y verificadas con los ejemplos del libro.
+- Nomenclatura: Gazetteer of Planetary Nomenclature, IAU Working Group for Planetary System Nomenclature y
+  USGS Astrogeology Science Center (dominio público).
+- Núcleo FITS y estirado de imagen de Photometria; ajuste del limbo de Heliographia; lector JSON de Uranographia.
+- Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
+- Módulos comunes de la familia (iguales en las cinco apps): `src/splash.*` y `src/splash_img.h` (el medallón de
+  `art/splash/`, compilado con `tools/png2c.py`), `src/i18n.*` y `core/gettext.h`; `src/app_icon.*` y
+  `src/app_icon_img.h`, el ícono de la ventana (la constelación de Sculptor, `art/icon/`, se rehace con
+  `tools/app_icon.py`), que `make install` pone en el tema hicolor como `sculptor-astro-soft`.
+
+## Licencia
+
+GNU General Public License, versión 3 o posterior. © 2026 Sculptor Astro Soft.

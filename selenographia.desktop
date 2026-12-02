@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Selenographia
+GenericName=Lunar observing
+GenericName[es]=Observación lunar
+GenericName[fr]=Observation lunaire
+GenericName[pt]=Observação lunar
+Comment=The Moon, mapped and observed: lunar ephemeris, IAU names and observation cards
+Comment[es]=La Luna, cartografiada y observada: efeméride lunar, nombres IAU y fichas de observación
+Exec=selenographia
+Icon=sculptor-astro-soft
+Terminal=false
+Categories=Education;Science;Astronomy;

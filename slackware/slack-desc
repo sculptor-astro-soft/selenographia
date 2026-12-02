@@ -1,0 +1,16 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+
+             |-----handy-ruler------------------------------------------------------|
+selenographia: selenographia (the Moon, mapped and observed)
+selenographia:
+selenographia: Lunar observing for amateurs and students: local lunar ephemeris
+selenographia: with libration and terminator, IAU feature names over the Moon and
+selenographia: over your own images and drawings, observation cards with
+selenographia: thumbnails, night vision and a command line for batch work.
+selenographia: GTK2 + Cairo. Sculptor Astro Soft.
+selenographia:
+selenographia: https://github.com/sculptor-astro-soft/selenographia
+selenographia:
