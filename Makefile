@@ -69,16 +69,18 @@ asan:
 SHARE = $(DESTDIR)$(PREFIX)/share
 install: $(APP) $(MO)
 	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts $(DESTDIR)$(DATADIR)/moon \
-	  $(DESTDIR)$(DATADIR)/icons \
 	  $(SHARE)/applications $(SHARE)/doc/selenographia
 	install -m 755 $(APP) $(DESTDIR)$(PREFIX)/bin/$(APP)
 	install -m 644 data/themes/classic.gtkrc data/themes/night.gtkrc $(DESTDIR)$(DATADIR)/themes/
 	install -m 644 data/fonts/* $(DESTDIR)$(DATADIR)/fonts/
 	install -m 644 data/moon/* $(DESTDIR)$(DATADIR)/moon/
-	install -m 644 data/icons/* $(DESTDIR)$(DATADIR)/icons/
 	for l in $(LINGUAS); do mkdir -p $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES; \
 	  install -m 644 locale/$$l/LC_MESSAGES/selenographia.mo $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/; done
-	sed 's|/usr/local/share/selenographia|$(DATADIR)|' selenographia.desktop > $(SHARE)/applications/selenographia.desktop
+	install -m 644 selenographia.desktop $(SHARE)/applications/
+	# El ícono de la familia (la constelación de Sculptor, art/icon), en el tema hicolor.
+	for s in 16 22 24 32 48 64 128 256; do if [ -f art/icon/sculptor-astro-soft-$$s.png ]; then \
+	  mkdir -p $(SHARE)/icons/hicolor/$${s}x$${s}/apps; \
+	  install -m 644 art/icon/sculptor-astro-soft-$$s.png $(SHARE)/icons/hicolor/$${s}x$${s}/apps/sculptor-astro-soft.png; fi; done
 	install -m 644 README.md docs/DISENO.md $(SHARE)/doc/selenographia/
 
 uninstall:

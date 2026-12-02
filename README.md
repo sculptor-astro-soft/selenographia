@@ -116,6 +116,8 @@ del Gazetteer (https://planetarynames.wr.usgs.gov/GIS_Downloads).
   USGS Astrogeology Science Center (dominio público).
 - Núcleo FITS y estirado de imagen de Photometria; ajuste del limbo de Heliographia; lector JSON de Uranographia.
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
+- Módulos comunes de la familia (iguales en las cinco apps): `src/splash.*` y `src/splash_img.h` (el medallón de
+  `art/splash/`, compilado con `tools/png2c.py`), `src/i18n.*` y `core/gettext.h`.
 
 ## Licencia
 

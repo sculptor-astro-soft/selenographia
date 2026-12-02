@@ -8,6 +8,6 @@ GenericName[pt]=Observação lunar
 Comment=The Moon, mapped and observed: lunar ephemeris, IAU names and observation cards
 Comment[es]=La Luna, cartografiada y observada: efeméride lunar, nombres IAU y fichas de observación
 Exec=selenographia
-Icon=/usr/local/share/selenographia/icons/selenographia.png
+Icon=sculptor-astro-soft
 Terminal=false
 Categories=Education;Science;Astronomy;
