@@ -29,16 +29,20 @@ typedef struct {
     int    grid, craters, names, terminator, cartouche, shade, libration;
     int    selected;          /* formación marcada, −1 ninguna */
     double name_scale;        /* tamaño de los nombres (1 normal) */
+    int    draft;             /* 1: arrastrando (se corre lo ya calculado); 2: vista previa gruesa */
 } MapOpts;
 
 typedef struct {
     cairo_surface_t *shade;
     double key[12];
+    int step;
 } MapCache;
 
 void   moonmap_opts_default(MapOpts *o);
 /* Registra las fuentes de la familia (data/fonts) para el proceso. */
 void   moonmap_fonts(const char *datadir);
+/* Carga data/moon/albedo.jpg (LROC) y relief.jpg (LOLA). Sin ellas el mapa es esquemático. 1 si hay albedo. */
+int    moonmap_textures(const char *datadir);
 
 void   moonmap_draw(cairo_t *cr, int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o,
                     MapCache *cache);

@@ -51,6 +51,7 @@ typedef struct {
     gboolean dragging, dragged;
     double drag_x, drag_y, drag_a, drag_b;
     int    full;
+    guint  refine_id;       /* redibujo completo después de la vista previa */
     int    filling;
     char   rc_default[8][512];
     int    n_rc_default;

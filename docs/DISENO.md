@@ -63,12 +63,24 @@ Probado con `tests/mkmoon`: giro recuperado a 0.1° y centro del limbo a 0.3 px.
 
 ## 6. Mapa (src/moonmap.c)
 
-Cairo + Pango, sin GTK (lo usan la ventana y `--map`). Sombreado por píxel con Lommel-Seeliger y los mares como
-manchas esquemáticas (círculos suaves con el diámetro del Gazetteer reducido: no hay contornos de mares en 0.1;
-las imágenes LRO/Clementine llegan en 0.5). Contornos de cráteres como círculos menores proyectados (se ven en
-perspectiva cerca del limbo). Nombres por prioridad (mares, cráteres por diámetro, satélites con su letra solo a
-gran acercamiento) sin superponerse; dorados cerca del terminador, tenues del lado nocturno. Marcellus SC para
-los mares, como en los atlas clásicos. El sombreado se guarda en caché mientras no cambien la fecha ni la vista.
+Cairo + Pango, sin GTK (lo usan la ventana y `--map`). Sombreado por píxel:
+
+- **Albedo**: mosaico LROC WAC del CGI Moon Kit (NASA SVS) en gris, 4096×2048 (`data/moon/albedo.jpg`, 1.4 MB;
+  ~2.7 km por píxel en el ecuador), con interpolación bilineal.
+- **Relieve**: elevación LOLA de 8 bits, 1024×512 (`data/moon/relief.jpg`). Al cargar se calculan las pendientes
+  hacia el Este y el Norte; la normal se inclina con ellas (×3, porque a 10 km por píxel el relieve está muy
+  suavizado) y el Sol en esa normal da volumen y sombras cerca del terminador (las paredes de los cráteres
+  grandes del lado opuesto al Sol, los bordes de los mares). Lo que queda en sombra del lado de día conserva un
+  poco de luz rebotada.
+- **Iluminación**: Lommel-Seeliger en lineal sobre la textura con gamma (t·√LS), terminador suavizado, luz
+  cenicienta del lado nocturno. Sin las texturas (o si no se encuentran) vuelve el sombreado esquemático de mares.
+- **Velocidad**: el sombreado se guarda; al **arrastrar** (o mover con las flechas) se corre lo ya calculado y se
+  recalcula al soltar; con la **rueda** se dibuja primero una vista previa de 4×4 píxeles y la completa a los
+  220 ms de quedarse quieto. Medido en una PC actual: completo ~110 ms (900×820), arrastre ~45 ms.
+
+Encima: contornos de cráteres como círculos menores proyectados (muy tenues sobre la textura real), nombres por
+prioridad (mares, cráteres por diámetro, satélites con su letra solo a gran acercamiento) sin superponerse;
+dorados cerca del terminador, tenues del lado nocturno. Marcellus SC para los mares, como en los atlas clásicos.
 
 ## 7. Ventana
 
@@ -102,7 +114,7 @@ L limbo · M marcar · clic derecho quita una marca · C sellar · A nota · V/F
   escorzo, distancias sobre la superficie.
 - **0.4** — planificación: misma colongitud y libración parecida, libraciones favorables para el limbo
   (Orientale, Australe, Humboldtianum…), plantillas de dibujo al ocular (estilo ALPO/BAA).
-- **0.5** — imágenes de referencia LRO WAC / Clementine bajadas a demanda; contornos reales de los mares.
+- **0.5** — imágenes LRO de más resolución bajadas a demanda por zona (el mapa ya usa el mosaico LROC de 4k).
 - **0.6** — videos: apilado por zona, destellos de impacto.
 
 ## 9. Pendientes

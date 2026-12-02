@@ -26,10 +26,13 @@ cualquier Linux o BSD con GTK 2.24.
   óptica y física, ángulo del eje, altura del Sol sobre cualquier punto de la Luna, salida, tránsito y puesta.
   Desde el **sitio** del observador (Preferencias): la libración y el semidiámetro topocéntricos difieren de los
   geocéntricos hasta ~1° y ~1.8 %. Verificada contra los ejemplos 47.a, 48.a y 53.a del libro.
-- **Mapa ortográfico de la Luna del momento**, con la libración y la iluminación: terminador, mares esquemáticos,
-  contornos de cráteres, grilla selenográfica, y los **nombres IAU** según el acercamiento. Los que están cerca
-  del terminador (sombras largas) salen en dorado. Norte o sur arriba (hemisferio sur), espejo de la diagonal, una
-  flecha en el limbo que la libración deja asomar y un cartucho con los datos. Hora con «Ahora», ±1 h y ±1 día.
+- **Mapa de la Luna del momento**, con la libración y la iluminación: el mosaico real de la **LROC** (NASA, 4096×2048)
+  con el relieve del **LOLA** que da volumen y sombras cerca del terminador, la luz cenicienta del lado nocturno,
+  terminador, contornos de cráteres, grilla selenográfica, y los **nombres IAU** según el acercamiento. Los que
+  están cerca del terminador (sombras largas) salen en dorado. Norte o sur arriba (hemisferio sur), espejo de la
+  diagonal, una flecha en el limbo que la libración deja asomar y un cartucho con los datos. Hora con
+  «Ahora», ± 1 h y ± 1 día. Al arrastrar se corre lo ya dibujado y al acercar con la rueda hay una vista previa
+  rápida, para que ande bien en máquinas viejas.
 - **Para mirar ahora**: la lista de formaciones con el Sol entre 0° y 8° de altura, de mayor a menor.
 - **Buscar** una formación por nombre (también los nombres en inglés de los mares: *Sea of Crises*); al elegirla se
   centra el mapa y abajo salen su tipo, diámetro, coordenadas, la altura del Sol y las fechas de su próximo
@@ -143,6 +146,8 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
 - Nomenclatura: Gazetteer of Planetary Nomenclature, IAU Working Group for Planetary System Nomenclature y
   USGS Astrogeology Science Center (dominio público).
 - Núcleo FITS y estirado de imagen de Photometria; ajuste del limbo de Heliographia; lector JSON de Uranographia.
+- Mapa de la Luna: mosaico LROC WAC y relieve LOLA del CGI Moon Kit de NASA's Scientific Visualization Studio
+  (NASA/GSFC/Arizona State University; dominio público). Origen y sumas de control en `data/moon/CREDITS`.
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
 - Módulos comunes de la familia (iguales en las cinco apps): `src/splash.*` y `src/splash_img.h` (el medallón de
   `art/splash/`, compilado con `tools/png2c.py`), `src/i18n.*` y `core/gettext.h`; `src/app_icon.*` y

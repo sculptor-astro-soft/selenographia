@@ -4,6 +4,7 @@
 #include "../core/sltime.h"
 #include "i18n.h"
 
+#include <gdk-pixbuf/gdk-pixbuf.h>
 #include <pango/pangocairo.h>
 #include <pango/pangofc-fontmap.h>
 #include <fontconfig/fontconfig.h>
@@ -145,7 +146,114 @@ static int dark_list(const SlFeatures *fs, Dark **out)
     return n;
 }
 
-static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o)
+/* ---------- texturas: albedo LROC y relieve LOLA ---------- */
+
+/* data/moon/albedo.jpg: mosaico LROC WAC (CGI Moon Kit, NASA SVS), en gris, 4096×2048.
+ * data/moon/relief.jpg: elevación LOLA de 8 bits (ldem_3_8bit), 1024×512.
+ * Las dos en proyección cilíndrica: longitud −180° a la izquierda, norte arriba. */
+static struct {
+    unsigned char *alb;
+    int aw, ah;
+    float *gx, *gy;   /* pendientes hacia el Este y el Norte (adimensionales) */
+    int ew, eh;
+    int tried;
+} TEX;
+
+static unsigned char *load_gray(const char *path, int *w, int *h)
+{
+    GdkPixbuf *pb = gdk_pixbuf_new_from_file(path, NULL);
+    if (!pb) return NULL;
+    int W = gdk_pixbuf_get_width(pb), H = gdk_pixbuf_get_height(pb), n = gdk_pixbuf_get_n_channels(pb);
+    int rs = gdk_pixbuf_get_rowstride(pb);
+    const guchar *px = gdk_pixbuf_get_pixels(pb);
+    unsigned char *g = malloc((size_t)W * H);
+    if (g)
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++) {
+                const guchar *q = px + (size_t)y * rs + (size_t)x * n;
+                g[(size_t)y * W + x] = n >= 3 ? (unsigned char)((q[0] * 77 + q[1] * 150 + q[2] * 29) >> 8) : q[0];
+            }
+    g_object_unref(pb);
+    *w = W;
+    *h = H;
+    return g;
+}
+
+int moonmap_textures(const char *datadir)
+{
+    if (TEX.tried) return TEX.alb != NULL;
+    TEX.tried = 1;
+    char p[1200];
+    snprintf(p, sizeof p, "%s/moon/albedo.jpg", datadir);
+    TEX.alb = load_gray(p, &TEX.aw, &TEX.ah);
+    snprintf(p, sizeof p, "%s/moon/relief.jpg", datadir);
+    int ew, eh;
+    unsigned char *e = load_gray(p, &ew, &eh);
+    if (e) {
+        TEX.gx = malloc((size_t)ew * eh * sizeof(float));
+        TEX.gy = malloc((size_t)ew * eh * sizeof(float));
+        if (TEX.gx && TEX.gy) {
+            TEX.ew = ew;
+            TEX.eh = eh;
+            /* ~78 m por nivel (de −9 a +11 km en 256 niveles); un píxel mide 2πR/ew km en el ecuador. */
+            const double dz = 0.078, dx = 2 * M_PI * SL_MOON_RADIUS_KM / ew;
+            for (int y = 0; y < eh; y++) {
+                double lat = 90.0 - (y + 0.5) * 180.0 / eh, c = fmax(cos(lat * D2R), 0.05);
+                int ym = y > 0 ? y - 1 : y, yp = y < eh - 1 ? y + 1 : y;
+                for (int x = 0; x < ew; x++) {
+                    int xm = (x + ew - 1) % ew, xp = (x + 1) % ew;
+                    double ex = (e[(size_t)y * ew + xp] - e[(size_t)y * ew + xm]) * dz / (2 * dx * c);
+                    double ey = (e[(size_t)ym * ew + x] - e[(size_t)yp * ew + x]) * dz / ((yp - ym) * dx);
+                    TEX.gx[(size_t)y * ew + x] = (float)ex;
+                    TEX.gy[(size_t)y * ew + x] = (float)ey;
+                }
+            }
+        } else {
+            free(TEX.gx);
+            free(TEX.gy);
+            TEX.gx = TEX.gy = NULL;
+        }
+        free(e);
+    }
+    return TEX.alb != NULL;
+}
+
+static inline double tex_albedo(double lon, double lat)
+{
+    double fx = (lon + 180.0) / 360.0 * TEX.aw - 0.5, fy = (90.0 - lat) / 180.0 * TEX.ah - 0.5;
+    int x0 = (int)floor(fx), y0 = (int)floor(fy);
+    double tx = fx - x0, ty = fy - y0;
+    int x1 = x0 + 1, y1 = y0 + 1;
+    x0 = (x0 % TEX.aw + TEX.aw) % TEX.aw;
+    x1 = (x1 % TEX.aw + TEX.aw) % TEX.aw;
+    if (y0 < 0) y0 = 0;
+    if (y1 >= TEX.ah) y1 = TEX.ah - 1;
+    if (y1 < 0) y1 = 0;
+    if (y0 >= TEX.ah) y0 = TEX.ah - 1;
+    const unsigned char *r0 = TEX.alb + (size_t)y0 * TEX.aw, *r1 = TEX.alb + (size_t)y1 * TEX.aw;
+    double a = r0[x0] + (r0[x1] - r0[x0]) * tx, b = r1[x0] + (r1[x1] - r1[x0]) * tx;
+    return (a + (b - a) * ty) / 255.0;
+}
+
+static inline void tex_slope(double lon, double lat, double *gx, double *gy)
+{
+    double fx = (lon + 180.0) / 360.0 * TEX.ew - 0.5, fy = (90.0 - lat) / 180.0 * TEX.eh - 0.5;
+    int x0 = (int)floor(fx), y0 = (int)floor(fy);
+    double tx = fx - x0, ty = fy - y0;
+    int x1 = ((x0 + 1) % TEX.ew + TEX.ew) % TEX.ew;
+    x0 = (x0 % TEX.ew + TEX.ew) % TEX.ew;
+    int y1 = y0 + 1;
+    if (y0 < 0) y0 = 0;
+    if (y0 >= TEX.eh) y0 = TEX.eh - 1;
+    if (y1 >= TEX.eh) y1 = TEX.eh - 1;
+    size_t i00 = (size_t)y0 * TEX.ew + x0, i01 = (size_t)y0 * TEX.ew + x1, i10 = (size_t)y1 * TEX.ew + x0,
+           i11 = (size_t)y1 * TEX.ew + x1;
+    *gx = (TEX.gx[i00] * (1 - tx) + TEX.gx[i01] * tx) * (1 - ty) + (TEX.gx[i10] * (1 - tx) + TEX.gx[i11] * tx) * ty;
+    *gy = (TEX.gy[i00] * (1 - tx) + TEX.gy[i01] * tx) * (1 - ty) + (TEX.gy[i10] * (1 - tx) + TEX.gy[i11] * tx) * ty;
+}
+
+/* step > 1: un píxel de cada step×step (vista previa rápida mientras se acerca con la rueda). */
+static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o, int step)
 {
     double x0, y0, x1, y1;
     moonmap_disk_to_screen(o, w, h, -1, -1, &x0, &y0);
@@ -158,8 +266,9 @@ static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeat
     unsigned char *data = cairo_image_surface_get_data(s);
     int stride = cairo_image_surface_get_stride(s);
     memset(data, 0, (size_t)stride * (size_t)h);
-    Dark *dk;
-    int nd = dark_list(fs, &dk);
+    int real = TEX.alb != NULL;
+    Dark *dk = NULL;
+    int nd = real ? 0 : dark_list(fs, &dk);
     double u[3];
     {
         float sv[3];
@@ -167,13 +276,15 @@ static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeat
         u[0] = sv[0]; u[1] = sv[1]; u[2] = sv[2];
     }
     double sc = moonmap_scale(o, w, h);
-    for (int y = ay; y < by; y++) {
-        uint32_t *row = (uint32_t *)(data + (size_t)y * (size_t)stride);
-        for (int x = ax; x < bx; x++) {
+    /* Exageración del relieve: el mapa LOLA de 8 bits está muy suavizado (10 km por píxel). */
+    const double relief = TEX.gx ? 3.0 : 0;
+    if (step < 1) step = 1;
+    for (int y = ay; y < by; y += step) {
+        for (int x = ax; x < bx; x += step) {
             double xi, eta;
-            moonmap_screen_to_disk(o, w, h, x + 0.5, y + 0.5, &xi, &eta);
+            moonmap_screen_to_disk(o, w, h, x + step * 0.5, y + step * 0.5, &xi, &eta);
             double rr = sqrt(xi * xi + eta * eta);
-            double alpha = fmax(0, fmin(1, (1.0 - rr) * sc + 0.5));   /* borde suavizado */
+            double alpha = step > 1 ? (rr < 1 ? 1 : 0) : fmax(0, fmin(1, (1.0 - rr) * sc + 0.5));   /* borde suavizado */
             if (alpha <= 0) continue;
             if (rr >= 0.999999) { xi *= 0.999999 / rr; eta *= 0.999999 / rr; }
             double r2 = xi * xi + eta * eta;
@@ -182,33 +293,66 @@ static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeat
             double b0 = m->rot[0][0] * xi + m->rot[1][0] * eta + m->rot[2][0] * z;
             double b1 = m->rot[0][1] * xi + m->rot[1][1] * eta + m->rot[2][1] * z;
             double b2 = m->rot[0][2] * xi + m->rot[1][2] * eta + m->rot[2][2] * z;
-            double dark = 0;
-            for (int k = 0; k < nd; k++) {
-                double c = b0 * dk[k].v[0] + b1 * dk[k].v[1] + b2 * dk[k].v[2];
-                if (c <= dk[k].c_out) continue;
-                double t = c >= dk[k].c_in ? 1 : (c - dk[k].c_out) / (dk[k].c_in - dk[k].c_out);
-                t = t * t * (3 - 2 * t);
-                if (t > dark) dark = t;
-            }
-            double albedo = 0.86 - 0.36 * dark;
-            double mu0 = b0 * u[0] + b1 * u[1] + b2 * u[2];
+            double mu0g = b0 * u[0] + b1 * u[1] + b2 * u[2];
             double v;
-            if (mu0 > 0) {
-                v = albedo * 2.0 * mu0 / (mu0 + z + 0.02);
-                if (mu0 < 0.025) v *= 0.35 + 0.65 * mu0 / 0.025;   /* el terminador no es un filo */
-                if (v > 1) v = 1;
+            if (real) {
+                double lon = atan2(b1, b0) * R2D, lat = asin(fmax(-1, fmin(1, b2))) * R2D;
+                double t = tex_albedo(lon, lat), mu0 = mu0g;
+                if (relief > 0 && mu0g > -0.25) {
+                    /* La normal inclinada por las pendientes: hacia el Este e = (−s1, s0, 0)/c,
+                     * hacia el Norte n = (−s2·s0/c, −s2·s1/c, c). */
+                    double gx, gy, c = sqrt(b0 * b0 + b1 * b1);
+                    tex_slope(lon, lat, &gx, &gy);
+                    if (c > 1e-6) {
+                        double ex = -b1 / c, ey = b0 / c, nx = -b2 * b0 / c, ny = -b2 * b1 / c, nz = c;
+                        double kx = relief * gx, ky = relief * gy;
+                        double N0 = b0 - kx * ex - ky * nx, N1 = b1 - kx * ey - ky * ny, N2 = b2 - ky * nz;
+                        double nl = sqrt(N0 * N0 + N1 * N1 + N2 * N2);
+                        mu0 = (N0 * u[0] + N1 * u[1] + N2 * u[2]) / nl;
+                    }
+                }
+                if (mu0g > 0) {
+                    /* Lommel-Seeliger en lineal; la textura viene con gamma: t·LS^(≈1/2). Del lado de día,
+                     * lo que el relieve deja en sombra conserva algo de luz rebotada. */
+                    double m0 = fmax(mu0, 0.0), ls = 2.0 * m0 / (m0 + z + 0.02);
+                    v = t * fmax(sqrt(fmin(ls, 2.2)) * 1.05, 0.14);
+                    if (mu0g < 0.02) v *= 0.4 + 0.6 * mu0g / 0.02;   /* el terminador no es un filo */
+                    if (v > 1) v = 1;
+                } else {
+                    v = t * 0.06;   /* luz cenicienta */
+                }
             } else {
-                v = albedo * 0.055;   /* luz cenicienta */
+                double dark = 0;
+                for (int k = 0; k < nd; k++) {
+                    double cc = b0 * dk[k].v[0] + b1 * dk[k].v[1] + b2 * dk[k].v[2];
+                    if (cc <= dk[k].c_out) continue;
+                    double t = cc >= dk[k].c_in ? 1 : (cc - dk[k].c_out) / (dk[k].c_in - dk[k].c_out);
+                    t = t * t * (3 - 2 * t);
+                    if (t > dark) dark = t;
+                }
+                double albedo = 0.86 - 0.36 * dark;
+                if (mu0g > 0) {
+                    v = albedo * 2.0 * mu0g / (mu0g + z + 0.02);
+                    if (mu0g < 0.025) v *= 0.35 + 0.65 * mu0g / 0.025;
+                    if (v > 1) v = 1;
+                } else {
+                    v = albedo * 0.055;
+                }
             }
             Rgb c;
             if (o->night) c = (Rgb){ 0.42 * v + 0.03, 0.02 * v, 0.01 * v };   /* oscuro: no encandila */
             else if (o->print) c = (Rgb){ 0.15 + 0.8 * v, 0.15 + 0.79 * v, 0.15 + 0.76 * v };
+            else if (real) c = (Rgb){ 0.03 + 0.97 * v, 0.03 + 0.96 * v, 0.04 + 0.92 * v };
             else c = (Rgb){ 0.06 + 0.92 * v, 0.07 + 0.89 * v, 0.09 + 0.82 * v };
             unsigned A = (unsigned)(alpha * 255 + 0.5);
             unsigned R = (unsigned)(fmin(1, c.r) * alpha * 255 + 0.5);
             unsigned G = (unsigned)(fmin(1, c.g) * alpha * 255 + 0.5);
             unsigned B = (unsigned)(fmin(1, c.b) * alpha * 255 + 0.5);
-            row[x] = (A << 24) | (R << 16) | (G << 8) | B;
+            uint32_t pix = (A << 24) | (R << 16) | (G << 8) | B;
+            for (int yy = y; yy < y + step && yy < by; yy++) {
+                uint32_t *row = (uint32_t *)(data + (size_t)yy * (size_t)stride);
+                for (int xx = x; xx < x + step && xx < bx; xx++) row[xx] = pix;
+            }
         }
     }
     free(dk);
@@ -374,13 +518,15 @@ static void draw_features(cairo_t *cr, int w, int h, const SlMoon *m, const SlFe
         int dark = sl_ftype_is_dark(f->type);
         int crater = f->type == SL_FT_CRATER || f->type == SL_FT_SATELLITE;
         /* Contorno de los cráteres. */
-        if (o->craters && crater && rpx >= 3 && (f->type == SL_FT_CRATER || rpx >= 6)) {
+        if (o->craters && !o->draft && crater && rpx >= 3 && (f->type == SL_FT_CRATER || rpx >= 6)) {
             small_circle(c, ang, p, rpx > 30 ? 49 : 25);
             double alt = sl_sun_alt_at(m, f->lon, f->lat);
-            if (o->night) cairo_set_source_rgba(cr, 0.7, 0.05, 0.02, alt > 0 ? 0.5 : 0.35);
-            else if (o->print) cairo_set_source_rgba(cr, 0.1, 0.1, 0.1, 0.5);
-            else if (alt > 0) cairo_set_source_rgba(cr, 0.16, 0.15, 0.14, 0.42);
-            else cairo_set_source_rgba(cr, 0.8, 0.8, 0.85, 0.16);
+            /* Sobre la textura real los cráteres ya se ven: el contorno solo los marca, muy tenue. */
+            double k = TEX.alb && o->shade ? 0.35 : 1.0;
+            if (o->night) cairo_set_source_rgba(cr, 0.7, 0.05, 0.02, (alt > 0 ? 0.5 : 0.35) * k);
+            else if (o->print) cairo_set_source_rgba(cr, 0.1, 0.1, 0.1, 0.5 * k);
+            else if (alt > 0) cairo_set_source_rgba(cr, 0.16, 0.15, 0.14, 0.42 * k);
+            else cairo_set_source_rgba(cr, 0.8, 0.8, 0.85, 0.16 * k);
             cairo_set_line_width(cr, rpx > 20 ? 1.0 : 0.7);
             sky_path(cr, o, w, h, p, rpx > 30 ? 49 : 25);
             cairo_stroke(cr);
@@ -583,16 +729,33 @@ void moonmap_draw(cairo_t *cr, int w, int h, const SlMoon *m, const SlFeatures *
                        o->south_up * 2 + o->mirror, o->night * 2 + o->print, m->sun_l, (double)(fs ? fs->n : 0) };
     if (o->shade) {
         cairo_surface_t *sh = NULL;
-        if (cache && cache->shade && !memcmp(cache->key, key, sizeof key)) sh = cache->shade;
-        else {
-            sh = render_shade(w, h, m, fs, o);
+        double ox = 0, oy = 0;
+        /* Igual salvo el desplazamiento (pan_xi, pan_eta, índices 6 y 7): al arrastrar se corre lo ya calculado. */
+        int same_but_pan = cache && cache->shade && !memcmp(cache->key, key, 6 * sizeof(double)) &&
+                           !memcmp(cache->key + 8, key + 8, 4 * sizeof(double));
+        if (cache && cache->shade && !memcmp(cache->key, key, sizeof key) && (cache->step == 1 || o->draft))
+            sh = cache->shade;
+        else if (o->draft == 1 && same_but_pan) {
+            sh = cache->shade;
+            MapOpts old = *o;
+            old.pan_xi = cache->key[6];
+            old.pan_eta = cache->key[7];
+            double x0, y0, x1, y1;
+            moonmap_disk_to_screen(&old, w, h, 0, 0, &x0, &y0);
+            moonmap_disk_to_screen(o, w, h, 0, 0, &x1, &y1);
+            ox = x1 - x0;
+            oy = y1 - y0;
+        } else {
+            int step = o->draft == 2 ? 4 : 1;
+            sh = render_shade(w, h, m, fs, o, step);
             if (cache) {
                 if (cache->shade) cairo_surface_destroy(cache->shade);
                 cache->shade = sh;
+                cache->step = step;
                 memcpy(cache->key, key, sizeof key);
             }
         }
-        cairo_set_source_surface(cr, sh, 0, 0);
+        cairo_set_source_surface(cr, sh, ox, oy);
         cairo_paint(cr);
         if (!cache) cairo_surface_destroy(sh);
     } else {

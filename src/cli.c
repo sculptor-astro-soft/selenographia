@@ -306,6 +306,7 @@ int sl_cli_run(int argc, char **argv)
         int size = sz ? atoi(sz) : 1200;
         if (size < 64 || size > 12000) size = 1200;
         moonmap_fonts(app_datadir());
+        moonmap_textures(app_datadir());
         if (moonmap_png(out, size, &m, &fs, &mo) != 0) { fprintf(stderr, _("no se pudo escribir %s\n"), out); rc = 1; }
         else printf(_("%s: %d×%d\n"), out, size, size);
         goto end;

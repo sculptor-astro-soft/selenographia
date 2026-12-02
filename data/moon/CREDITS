@@ -1,0 +1,20 @@
+Selenographia — origen de los datos de data/moon
+
+features.tsv
+    Gazetteer of Planetary Nomenclature, IAU Working Group for Planetary System Nomenclature
+    y USGS Astrogeology Science Center. Dominio público. Ver tools/gazetteer.py.
+
+albedo.jpg (4096×2048, gris)
+    Mosaico de color de la LROC WAC (Lunar Reconnaissance Orbiter Camera, NASA/GSFC/Arizona
+    State University) del CGI Moon Kit de NASA's Scientific Visualization Studio
+    (https://svs.gsfc.nasa.gov/4720), lroc_color_poles_4k. Tomado del repositorio de la NASA
+    nasa/virgo (src/virgo/images/moon/lroc_color_poles_4k.jpg, SHA-256 cbefba7dbf045b0d0867…)
+    y pasado a gris (0.30 R + 0.59 G + 0.11 B), JPEG calidad 85.
+    Imágenes de la NASA: dominio público en los Estados Unidos.
+
+relief.jpg (1024×512, 8 bits)
+    Elevación del LOLA (Lunar Orbiter Laser Altimeter, NASA/GSFC), ldem_3_8bit.jpg del mismo
+    CGI Moon Kit (SHA-256 6d93f887e7d8bedfe35a…). Se usa solo para inclinar la normal y dar
+    relieve cerca del terminador.
+
+Las dos en proyección cilíndrica: longitud −180° a la izquierda, 0° al centro, norte arriba.
