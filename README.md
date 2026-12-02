@@ -117,7 +117,9 @@ del Gazetteer (https://planetarynames.wr.usgs.gov/GIS_Downloads).
 - Núcleo FITS y estirado de imagen de Photometria; ajuste del limbo de Heliographia; lector JSON de Uranographia.
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
 - Módulos comunes de la familia (iguales en las cinco apps): `src/splash.*` y `src/splash_img.h` (el medallón de
-  `art/splash/`, compilado con `tools/png2c.py`), `src/i18n.*` y `core/gettext.h`.
+  `art/splash/`, compilado con `tools/png2c.py`), `src/i18n.*` y `core/gettext.h`; `src/app_icon.*` y
+  `src/app_icon_img.h`, el ícono de la ventana (la constelación de Sculptor, `art/icon/`, se rehace con
+  `tools/app_icon.py`), que `make install` pone en el tema hicolor como `sculptor-astro-soft`.
 
 ## Licencia
 

@@ -13,6 +13,7 @@
 #include "version.h"
 #include "splash.h"
 #include "splash_img.h"
+#include "app_icon.h"
 #include "../core/sltime.h"
 #include "i18n.h"
 
@@ -1750,6 +1751,7 @@ int main(int argc, char **argv)
     a->mo.mirror = a->st.mirror;
     a->map_jd = sl_jd_now();
     gtk_init(&argc, &argv);
+    app_icon_init();                 /* antes de la primera ventana, la presentación incluida */
     {
         char **def = gtk_rc_get_default_files();
         for (int i = 0; def && def[i] && i < 8; i++) snprintf(a->rc_default[a->n_rc_default++], 512, "%s", def[i]);
