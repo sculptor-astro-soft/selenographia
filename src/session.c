@@ -4,6 +4,7 @@
 #include "imgload.h"
 #include "moonmap.h"
 #include "i18n.h"
+#include "settings.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -90,6 +91,7 @@ static void write_thumb(SlObs *o, const SlFeatures *fs)
         }
     }
     /* Sin imágenes: la Luna de ese momento. */
+    moonmap_textures(app_datadir());
     SlMoon m;
     sl_obs_moon(o, NULL, &m);
     MapOpts mo;

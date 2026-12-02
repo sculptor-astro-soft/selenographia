@@ -368,7 +368,7 @@ void app_refresh_cards(App *a)
         r->dir = g_strdup(v[i]);
         char tp[1200];
         sl_obs_thumb_path(o, tp, sizeof tp);
-        r->pix = gdk_pixbuf_new_from_file_at_size(tp, 56, 56, NULL);
+        r->pix = gdk_pixbuf_new_from_file_at_size(tp, 48, 48, NULL);
         sl_obs_free(o);
     }
     sl_strv_free(v, n);
@@ -852,6 +852,7 @@ static gboolean on_expose(GtkWidget *w, GdkEventExpose *e, App *a)
         a->mo.names = a->st.names;
         a->mo.terminator = a->st.terminator;
         a->mo.libration = a->st.libration;
+        a->mo.schematic = !a->st.realistic;
         a->mo.cartouche = !a->full;
         moonmap_draw(cr, W, H, &a->moon, &a->fs, &a->mo, &a->mcache);
     }
@@ -927,6 +928,25 @@ static void pointer_info(App *a, double sx, double sy)
     info(a, s);
 }
 
+/* Mientras se acerca o se mueve con las teclas: vista previa gruesa al instante y la completa
+ * cuando se queda quieto un momento (en una PC vieja el redibujo completo tarda). */
+static gboolean refine_cb(gpointer p)
+{
+    App *a = p;
+    a->refine_id = 0;
+    a->mo.draft = 0;
+    gtk_widget_queue_draw(a->area);
+    return FALSE;
+}
+
+static void preview(App *a)
+{
+    if (a->view != VIEW_MAP) return;
+    a->mo.draft = 2;
+    if (a->refine_id) g_source_remove(a->refine_id);
+    a->refine_id = g_timeout_add(220, refine_cb, a);
+}
+
 static void zoom_at(App *a, double f, double sx, double sy)
 {
     int W = a->area->allocation.width, H = a->area->allocation.height;
@@ -938,6 +958,7 @@ static void zoom_at(App *a, double f, double sx, double sy)
         a->mo.pan_xi += xi - nx;
         a->mo.pan_eta += eta - ny;
         if (a->mo.zoom <= 1.0) { a->mo.pan_xi = a->mo.pan_eta = 0; }
+        preview(a);
     } else if (a->img) {
         PmView v = img_view(a, W, H);
         double x = v.x0 + sx / v.zoom, y = v.y0 + sy / v.zoom;
@@ -1032,6 +1053,7 @@ static gboolean on_press(GtkWidget *w, GdkEventButton *e, App *a)
     if (e->button == 1) {
         if (a->view == VIEW_IMAGE && a->marking) { mark_at(a, e->x, e->y); return TRUE; }
         a->dragging = TRUE;
+        if (a->view == VIEW_MAP && !a->refine_id) a->mo.draft = 1;   /* arrastrar corre lo ya dibujado */
         a->dragged = FALSE;
         a->drag_x = e->x;
         a->drag_y = e->y;
@@ -1075,6 +1097,7 @@ static gboolean on_release(GtkWidget *w, GdkEventButton *e, App *a)
     (void)w;
     if (e->button == 1 && a->dragging) {
         a->dragging = FALSE;
+        if (a->mo.draft == 1) { a->mo.draft = 0; gtk_widget_queue_draw(a->area); }
         if (!a->dragged && a->view == VIEW_MAP) {
             int W = a->area->allocation.width, H = a->area->allocation.height;
             int k = moonmap_pick(&a->mo, W, H, &a->moon, &a->fs, e->x, e->y);
@@ -1285,6 +1308,7 @@ typedef struct { const char *name; size_t off; } Toggle;
 static const Toggle TOGGLES[] = {
     { "Grid", offsetof(Settings, grid) }, { "Craters", offsetof(Settings, craters) }, { "Names", offsetof(Settings, names) },
     { "Terminator", offsetof(Settings, terminator) }, { "Libration", offsetof(Settings, libration) },
+    { "Realistic", offsetof(Settings, realistic) },
     { "SouthUp", offsetof(Settings, south_up) }, { "Mirror", offsetof(Settings, mirror) }, { "Night", offsetof(Settings, night) },
 };
 
@@ -1365,6 +1389,7 @@ static const GtkToggleActionEntry TOGGLE_ACTIONS[] = {
     { "Names", NULL, N_("_Nombres"), NULL, N_("Nombres de la IAU (B)"), G_CALLBACK(act_toggle), TRUE },
     { "Terminator", NULL, N_("_Terminador"), NULL, N_("El límite entre el día y la noche lunar (T)"), G_CALLBACK(act_toggle), TRUE },
     { "Libration", NULL, N_("_Libración"), NULL, N_("La flecha en el limbo que se asoma"), G_CALLBACK(act_toggle), TRUE },
+    { "Realistic", NULL, N_("Luna _realista (LRO)"), NULL, N_("El mosaico de la NASA con relieve, o la Luna esquemática (R)"), G_CALLBACK(act_toggle), TRUE },
     { "SouthUp", "sl-south", N_("_Sur arriba"), NULL, N_("Norte o sur arriba (S)"), G_CALLBACK(act_toggle), FALSE },
     { "Mirror", "sl-mirror", N_("_Espejo E-O (diagonal)"), NULL, N_("La imagen espejada por la diagonal (E)"), G_CALLBACK(act_toggle), FALSE },
     { "Night", "sl-night", N_("Visión _nocturna"), "F12", N_("Rojo sobre negro (V o F12)"), G_CALLBACK(act_toggle), FALSE },
@@ -1384,7 +1409,7 @@ static const char *UI =
     "<menu action='ImageMenu'><menuitem action='Limb'/><menuitem action='LimbFree'/><separator/><menuitem action='Mark'/>"
     "<menuitem action='ClearTies'/><separator/><menuitem action='RemoveImage'/></menu>"
     "<menu action='MapMenu'><menuitem action='Now'/><separator/><menuitem action='Grid'/><menuitem action='Craters'/>"
-    "<menuitem action='Names'/><menuitem action='Terminator'/><menuitem action='Libration'/><separator/>"
+    "<menuitem action='Names'/><menuitem action='Terminator'/><menuitem action='Libration'/><menuitem action='Realistic'/><separator/>"
     "<menuitem action='SouthUp'/><menuitem action='Mirror'/><separator/><menuitem action='ExportMap'/></menu>"
     "<menu action='ViewMenu'><menuitem action='ViewMap'/><menuitem action='ViewImage'/><separator/>"
     "<menuitem action='ZoomIn'/><menuitem action='ZoomOut'/><menuitem action='ZoomFit'/><separator/>"
@@ -1451,6 +1476,9 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
             double fx = (a->mo.south_up ? -1 : 1) * (a->mo.mirror ? -1 : 1), fy = a->mo.south_up ? -1 : 1;
             a->mo.pan_xi += dx / (s * fx);
             a->mo.pan_eta -= dy / (s * fy);
+            a->mo.draft = 1;   /* corre lo ya dibujado; el completo, al soltar la tecla */
+            if (a->refine_id) g_source_remove(a->refine_id);
+            a->refine_id = g_timeout_add(220, refine_cb, a);
         } else if (a->img) {
             img_view(a, a->area->allocation.width, a->area->allocation.height);
             a->ifit = 0;
@@ -1468,6 +1496,7 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
     case GDK_k: case GDK_K: t = "Craters"; break;
     case GDK_b: case GDK_B: t = "Names"; break;
     case GDK_t: case GDK_T: t = "Terminator"; break;
+    case GDK_r: case GDK_R: t = "Realistic"; break;
     case GDK_s: case GDK_S: t = "SouthUp"; break;
     case GDK_e: case GDK_E: t = "Mirror"; break;
     case GDK_v: case GDK_V: t = "Night"; break;
@@ -1565,7 +1594,7 @@ static void build(App *a)
 
     /* Izquierda: fichas e imágenes. */
     a->left_nb = gtk_notebook_new();
-    gtk_widget_set_size_request(a->left_nb, 250, -1);
+    gtk_widget_set_size_request(a->left_nb, 190, -1);
     GtkWidget *cbox = gtk_vbox_new(FALSE, 2);
     GtkWidget *gh = gtk_hbox_new(FALSE, 4);
     gtk_box_pack_start(GTK_BOX(gh), gtk_label_new(_("Agrupar:")), FALSE, FALSE, 2);
@@ -1581,8 +1610,12 @@ static void build(App *a)
     a->cards = gtk_tree_store_new(CARD_N, GDK_TYPE_PIXBUF, G_TYPE_STRING, G_TYPE_STRING);
     a->cards_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(a->cards));
     gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(a->cards_view), FALSE);
+    /* Sin sangría ni flechitas: los grupos siempre están abiertos y el ancho va para la ficha. */
+    gtk_tree_view_set_show_expanders(GTK_TREE_VIEW(a->cards_view), FALSE);
+    gtk_tree_view_set_level_indentation(GTK_TREE_VIEW(a->cards_view), 0);
     GtkTreeViewColumn *col = gtk_tree_view_column_new();
     GtkCellRenderer *rp = gtk_cell_renderer_pixbuf_new(), *rt = gtk_cell_renderer_text_new();
+    g_object_set(rt, "ellipsize", PANGO_ELLIPSIZE_END, NULL);
     gtk_tree_view_column_pack_start(col, rp, FALSE);
     gtk_tree_view_column_pack_start(col, rt, TRUE);
     gtk_tree_view_column_add_attribute(col, rp, "pixbuf", CARD_PIX);
@@ -1634,23 +1667,34 @@ static void build(App *a)
     a->right_scroll = gtk_scrolled_window_new(NULL, NULL);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(a->right_scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
     gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(a->right_scroll), rv);
-    gtk_widget_set_size_request(a->right_scroll, 330, -1);
+    gtk_widget_set_size_request(a->right_scroll, 266, -1);   /* 248 de contenido + la barra de desplazamiento */
     gtk_paned_pack2(GTK_PANED(a->paned_r), a->right_scroll, FALSE, FALSE);
 
     a->map_box = gtk_vbox_new(FALSE, 6);
     gtk_box_pack_start(GTK_BOX(rv), a->map_box, TRUE, TRUE, 0);
     GtkWidget *db = gtk_vbox_new(FALSE, 3);
     a->date_entry = gtk_entry_new();
+    gtk_entry_set_width_chars(GTK_ENTRY(a->date_entry), 16);
     g_signal_connect(a->date_entry, "activate", G_CALLBACK(on_date_activate), a);
     gtk_box_pack_start(GTK_BOX(db), a->date_entry, FALSE, FALSE, 0);
-    GtkWidget *bh = gtk_hbox_new(TRUE, 2);
-    gtk_box_pack_start(GTK_BOX(bh), small_button(_("Ahora"), G_CALLBACK(btn_now), a), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(bh), small_button(_("−1 h"), G_CALLBACK(btn_hm), a), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(bh), small_button(_("+1 h"), G_CALLBACK(btn_hp), a), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(bh), small_button(_("−1 d"), G_CALLBACK(btn_dm), a), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(bh), small_button(_("+1 d"), G_CALLBACK(btn_dp), a), TRUE, TRUE, 0);
+    GtkWidget *bh = gtk_hbox_new(FALSE, 2);
+    /* Compacta: « ‹ Ahora › », con el paso en el tooltip. */
+    struct { const char *label, *tip; GCallback cb; int expand; } B[] = {
+        { "«", N_("Un día antes ({)"), G_CALLBACK(btn_dm), 0 }, { "‹", N_("Una hora antes ([)"), G_CALLBACK(btn_hm), 0 },
+        { N_("Ahora"), N_("La hora actual (H)"), G_CALLBACK(btn_now), 1 },
+        { "›", N_("Una hora después (])"), G_CALLBACK(btn_hp), 0 }, { "»", N_("Un día después (})"), G_CALLBACK(btn_dp), 0 } };
+    for (int i = 0; i < 5; i++) {
+        GtkWidget *b = small_button(i == 2 ? _(B[i].label) : B[i].label, B[i].cb, a);
+        gtk_widget_set_tooltip_text(b, _(B[i].tip));
+        gtk_box_pack_start(GTK_BOX(bh), b, B[i].expand, TRUE, 0);
+    }
     gtk_box_pack_start(GTK_BOX(db), bh, FALSE, FALSE, 0);
     a->follow_check = gtk_check_button_new_with_label(_("A la hora de la observación abierta"));
+    {
+        GtkWidget *l = gtk_bin_get_child(GTK_BIN(a->follow_check));
+        gtk_label_set_line_wrap(GTK_LABEL(l), TRUE);
+        gtk_widget_set_size_request(l, 200, -1);
+    }
     gtk_widget_set_can_focus(a->follow_check, FALSE);
     g_signal_connect(a->follow_check, "toggled", G_CALLBACK(on_follow), a);
     gtk_box_pack_start(GTK_BOX(db), a->follow_check, FALSE, FALSE, 0);
@@ -1658,10 +1702,13 @@ static void build(App *a)
     a->eph_label = gtk_label_new("");
     gtk_misc_set_alignment(GTK_MISC(a->eph_label), 0, 0);
     gtk_label_set_selectable(GTK_LABEL(a->eph_label), FALSE);
+    gtk_label_set_line_wrap(GTK_LABEL(a->eph_label), TRUE);
+    gtk_widget_set_size_request(a->eph_label, 220, -1);
     gtk_box_pack_start(GTK_BOX(a->map_box), frame_box(_("Efeméride"), a->eph_label), FALSE, FALSE, 0);
 
     GtkWidget *sb = gtk_vbox_new(FALSE, 3);
     a->search_entry = gtk_entry_new();
+    gtk_entry_set_width_chars(GTK_ENTRY(a->search_entry), 12);
     g_signal_connect(a->search_entry, "changed", G_CALLBACK(on_search), a);
     g_signal_connect(a->search_entry, "activate", G_CALLBACK(on_search_activate), a);
     gtk_box_pack_start(GTK_BOX(sb), a->search_entry, FALSE, FALSE, 0);
@@ -1675,26 +1722,26 @@ static void build(App *a)
     a->tonight_label = gtk_label_new("");
     gtk_misc_set_alignment(GTK_MISC(a->tonight_label), 0, 0.5);
     gtk_label_set_line_wrap(GTK_LABEL(a->tonight_label), TRUE);
-    gtk_widget_set_size_request(a->tonight_label, 290, -1);
+    gtk_widget_set_size_request(a->tonight_label, 220, -1);
     gtk_box_pack_start(GTK_BOX(tb), a->tonight_label, FALSE, FALSE, 0);
     a->tonight = gtk_list_store_new(LS_N, G_TYPE_STRING, G_TYPE_INT);
     GtkWidget *tl = list_view(a->tonight, 200, G_CALLBACK(on_list_pick), a);
     a->tonight_view = g_object_get_data(G_OBJECT(tl), "tv");
     gtk_box_pack_start(GTK_BOX(tb), tl, TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(a->map_box), frame_box(_("Para mirar ahora (cerca del terminador)"), tb), TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(a->map_box), frame_box(_("Para mirar ahora"), tb), TRUE, TRUE, 0);
 
     a->img_box = gtk_vbox_new(FALSE, 6);
     gtk_box_pack_start(GTK_BOX(rv), a->img_box, TRUE, TRUE, 0);
     a->obs_label = gtk_label_new("");
     gtk_misc_set_alignment(GTK_MISC(a->obs_label), 0, 0);
     gtk_label_set_line_wrap(GTK_LABEL(a->obs_label), TRUE);
-    gtk_widget_set_size_request(a->obs_label, 290, -1);
+    gtk_widget_set_size_request(a->obs_label, 220, -1);
     gtk_box_pack_start(GTK_BOX(a->img_box), frame_box(_("Observación"), a->obs_label), FALSE, FALSE, 0);
     GtkWidget *pb = gtk_vbox_new(FALSE, 3);
     a->place_label = gtk_label_new("");
     gtk_misc_set_alignment(GTK_MISC(a->place_label), 0, 0);
     gtk_label_set_line_wrap(GTK_LABEL(a->place_label), TRUE);
-    gtk_widget_set_size_request(a->place_label, 290, -1);
+    gtk_widget_set_size_request(a->place_label, 220, -1);
     gtk_box_pack_start(GTK_BOX(pb), a->place_label, FALSE, FALSE, 0);
     GtkWidget *b2 = gtk_hbox_new(TRUE, 2);
     gtk_box_pack_start(GTK_BOX(b2), action_button(a, "Limb"), TRUE, TRUE, 0);
@@ -1705,7 +1752,7 @@ static void build(App *a)
     gtk_label_set_markup(GTK_LABEL(hint), _("<small>Con el limbo, una formación marcada da el giro. Sin limbo hacen "
                                           "falta dos (con tres o más se detecta también si la imagen está espejada).</small>"));
     gtk_label_set_line_wrap(GTK_LABEL(hint), TRUE);
-    gtk_widget_set_size_request(hint, 290, -1);
+    gtk_widget_set_size_request(hint, 220, -1);
     gtk_misc_set_alignment(GTK_MISC(hint), 0, 0);
     gtk_box_pack_start(GTK_BOX(pb), hint, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(a->img_box), frame_box(_("Ubicación sobre la Luna"), pb), FALSE, FALSE, 0);
@@ -1733,7 +1780,7 @@ static void build(App *a)
     gtk_box_pack_start(GTK_BOX(vbox), frame_box(NULL, bot), FALSE, FALSE, 0);
     a->statusbar = gtk_statusbar_new();
     gtk_box_pack_start(GTK_BOX(vbox), a->statusbar, FALSE, FALSE, 0);
-    gtk_paned_set_position(GTK_PANED(a->paned_l), 260);
+    gtk_paned_set_position(GTK_PANED(a->paned_l), 200);
 }
 
 /* ---------- main ---------- */
@@ -1769,6 +1816,8 @@ int main(int argc, char **argv)
     snprintf(p, sizeof p, "%s/moon/features.tsv", app_datadir());
     if (sl_features_load(p, &a->fs, err, sizeof err) != 0) fprintf(stderr, "selenographia: %s\n", err);
     moonmap_fonts(app_datadir());
+    splash_step(0.4, _("Leyendo el mapa de la Luna (LRO)…"));
+    moonmap_textures(app_datadir());
     splash_step(0.5, _("Leyendo los instrumentos…"));
     snprintf(p, sizeof p, "%s/instruments.json", sl_data_dir());
     sl_instruments_load(p, &a->instr);

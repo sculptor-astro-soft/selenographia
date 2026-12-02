@@ -16,6 +16,7 @@ typedef struct {
     SlSite site;
     char   instrument[48];  /* último instrumento usado */
     int    grid, craters, names, terminator, libration;
+    int    realistic;       /* 1: mosaico LRO; 0: la Luna esquemática */
     int    group_by;        /* fichas: 0 fecha, 1 instrumento, 2 colongitud */
     double tonight_min_km, tonight_max_alt;
 } Settings;
