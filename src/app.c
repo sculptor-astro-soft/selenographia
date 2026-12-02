@@ -16,6 +16,8 @@
 #include "app_icon.h"
 #include "../core/sltime.h"
 #include "i18n.h"
+#include "sculptor_icons.h"
+#include "sl_icons.h"
 
 #include <gdk/gdkkeysyms.h>
 #include <math.h>
@@ -1306,7 +1308,7 @@ static void act_toggle(GtkToggleAction *t, App *a)
     a->mo.mirror = a->st.mirror;
     if (!strcmp(name, "Night")) {
         app_apply_theme(a);
-        gtk_toolbar_set_style(GTK_TOOLBAR(a->toolbar), GTK_TOOLBAR_TEXT);
+        sculptor_toolbar_apply(a->toolbar, a->st.night);
     }
     settings_save(&a->st);
     gtk_widget_queue_draw(a->area);
@@ -1333,8 +1335,8 @@ static const GtkActionEntry ACTIONS[] = {
     { "ViewMenu", NULL, N_("_Ver"), NULL, NULL, NULL },
     { "EditMenu", NULL, N_("_Preferencias"), NULL, NULL, NULL },
     { "HelpMenu", NULL, N_("Ay_uda"), NULL, NULL, NULL },
-    { "New", NULL, N_("_Nueva observación…"), "<control>n", N_("Observación nueva (N)"), G_CALLBACK(act_new) },
-    { "Import", NULL, N_("_Importar imágenes…"), "<control>i", N_("Imágenes de la observación: FITS, PNG, JPG, TIFF (I)"), G_CALLBACK(act_import) },
+    { "New", GTK_STOCK_NEW, N_("_Nueva observación…"), "<control>n", N_("Observación nueva (N)"), G_CALLBACK(act_new) },
+    { "Import", GTK_STOCK_OPEN, N_("_Importar imágenes…"), "<control>i", N_("Imágenes de la observación: FITS, PNG, JPG, TIFF (I)"), G_CALLBACK(act_import) },
     { "ImportDrawing", NULL, N_("Importar _dibujos…"), NULL, N_("Dibujos al ocular escaneados o fotografiados (D)"), G_CALLBACK(act_import_drawing) },
     { "ExportMap", NULL, N_("_Exportar el mapa (PNG)…"), "<control>e", NULL, G_CALLBACK(act_export_map) },
     { "Quit", NULL, N_("_Salir"), "<control>q", NULL, G_CALLBACK(act_quit) },
@@ -1342,35 +1344,35 @@ static const GtkActionEntry ACTIONS[] = {
     { "ObsData", NULL, N_("_Datos de la observación…"), NULL, N_("Fecha, seeing, transparencia, zona y notas"), G_CALLBACK(act_obs) },
     { "Note", NULL, N_("Agregar una _nota…"), NULL, N_("Nota fechada (A)"), G_CALLBACK(act_note) },
     { "Seal", NULL, N_("_Sellar…"), NULL, N_("Cerrar la observación (C)"), G_CALLBACK(act_seal) },
-    { "Limb", NULL, N_("Buscar el _limbo"), NULL, N_("Con el radio de la efeméride y la escala del instrumento (L)"), G_CALLBACK(act_limb) },
+    { "Limb", "sl-limb", N_("Buscar el _limbo"), NULL, N_("Con el radio de la efeméride y la escala del instrumento (L)"), G_CALLBACK(act_limb) },
     { "LimbFree", NULL, N_("Buscar el limbo con radio _libre"), NULL, N_("Para medir la escala con un arco largo o el disco entero"), G_CALLBACK(act_limb_free) },
-    { "Mark", NULL, N_("_Marcar formación"), NULL, N_("Clic sobre una formación de la imagen y elegir su nombre (M)"), G_CALLBACK(act_mark) },
+    { "Mark", "sl-mark", N_("_Marcar formación"), NULL, N_("Clic sobre una formación de la imagen y elegir su nombre (M)"), G_CALLBACK(act_mark) },
     { "ClearTies", NULL, N_("_Quitar las marcas"), NULL, NULL, G_CALLBACK(act_clear_ties) },
     { "RemoveImage", NULL, N_("Sacar la imagen de la observación…"), NULL, NULL, G_CALLBACK(act_remove_image) },
-    { "Now", NULL, N_("_Ahora"), NULL, N_("El mapa a la hora actual (H)"), G_CALLBACK(act_now) },
-    { "ZoomIn", NULL, N_("_Acercar"), NULL, NULL, G_CALLBACK(act_zoom_in) },
-    { "ZoomOut", NULL, N_("A_lejar"), NULL, NULL, G_CALLBACK(act_zoom_out) },
-    { "ZoomFit", NULL, N_("_Todo"), NULL, NULL, G_CALLBACK(act_zoom_fit) },
-    { "Full", NULL, N_("_Pantalla completa"), "F11", N_("P o F11; Esc para salir"), G_CALLBACK(act_full) },
+    { "Now", "sl-now", N_("_Ahora"), NULL, N_("El mapa a la hora actual (H)"), G_CALLBACK(act_now) },
+    { "ZoomIn", GTK_STOCK_ZOOM_IN, N_("_Acercar"), NULL, NULL, G_CALLBACK(act_zoom_in) },
+    { "ZoomOut", GTK_STOCK_ZOOM_OUT, N_("A_lejar"), NULL, NULL, G_CALLBACK(act_zoom_out) },
+    { "ZoomFit", GTK_STOCK_ZOOM_FIT, N_("_Todo"), NULL, NULL, G_CALLBACK(act_zoom_fit) },
+    { "Full", GTK_STOCK_FULLSCREEN, N_("_Pantalla completa"), "F11", N_("P o F11; Esc para salir"), G_CALLBACK(act_full) },
     { "Prefs", NULL, N_("_Preferencias…"), NULL, N_("Orientación, observador, sitio, idioma"), G_CALLBACK(act_prefs) },
     { "Keys", NULL, N_("_Teclas"), "F1", NULL, G_CALLBACK(act_keys) },
     { "About", NULL, N_("_Acerca de Selenographia"), NULL, NULL, G_CALLBACK(act_about) },
 };
 
 static const GtkToggleActionEntry TOGGLE_ACTIONS[] = {
-    { "Grid", NULL, N_("_Grilla selenográfica"), NULL, N_("Latitudes y longitudes selenográficas (G)"), G_CALLBACK(act_toggle), FALSE },
+    { "Grid", "sl-grid", N_("_Grilla selenográfica"), NULL, N_("Latitudes y longitudes selenográficas (G)"), G_CALLBACK(act_toggle), FALSE },
     { "Craters", NULL, N_("_Contornos de cráteres"), NULL, N_("Los bordes de los cráteres (K)"), G_CALLBACK(act_toggle), TRUE },
     { "Names", NULL, N_("_Nombres"), NULL, N_("Nombres de la IAU (B)"), G_CALLBACK(act_toggle), TRUE },
     { "Terminator", NULL, N_("_Terminador"), NULL, N_("El límite entre el día y la noche lunar (T)"), G_CALLBACK(act_toggle), TRUE },
     { "Libration", NULL, N_("_Libración"), NULL, N_("La flecha en el limbo que se asoma"), G_CALLBACK(act_toggle), TRUE },
-    { "SouthUp", NULL, N_("_Sur arriba"), NULL, N_("Norte o sur arriba (S)"), G_CALLBACK(act_toggle), FALSE },
-    { "Mirror", NULL, N_("_Espejo E-O (diagonal)"), NULL, N_("La imagen espejada por la diagonal (E)"), G_CALLBACK(act_toggle), FALSE },
-    { "Night", NULL, N_("Visión _nocturna"), "F12", N_("Rojo sobre negro (V o F12)"), G_CALLBACK(act_toggle), FALSE },
+    { "SouthUp", "sl-south", N_("_Sur arriba"), NULL, N_("Norte o sur arriba (S)"), G_CALLBACK(act_toggle), FALSE },
+    { "Mirror", "sl-mirror", N_("_Espejo E-O (diagonal)"), NULL, N_("La imagen espejada por la diagonal (E)"), G_CALLBACK(act_toggle), FALSE },
+    { "Night", "sl-night", N_("Visión _nocturna"), "F12", N_("Rojo sobre negro (V o F12)"), G_CALLBACK(act_toggle), FALSE },
 };
 
 static const GtkRadioActionEntry VIEW_ACTIONS[] = {
-    { "ViewMap", NULL, N_("_Mapa"), NULL, N_("La Luna del momento (1)"), VIEW_MAP },
-    { "ViewImage", NULL, N_("_Imagen"), NULL, N_("La imagen con los nombres encima (2)"), VIEW_IMAGE },
+    { "ViewMap", "sl-map", N_("_Mapa"), NULL, N_("La Luna del momento (1)"), VIEW_MAP },
+    { "ViewImage", "sl-image", N_("_Imagen"), NULL, N_("La imagen con los nombres encima (2)"), VIEW_IMAGE },
 };
 
 static const char *UI =
@@ -1532,6 +1534,7 @@ static void build(App *a)
     g_signal_connect(a->win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
     g_signal_connect(a->win, "key-press-event", G_CALLBACK(on_key), a);
 
+    sl_icons_init();
     a->actions = gtk_action_group_new("main");
     gtk_action_group_set_translation_domain(a->actions, GETTEXT_PACKAGE);
     gtk_action_group_add_actions(a->actions, ACTIONS, G_N_ELEMENTS(ACTIONS), a);
@@ -1553,7 +1556,7 @@ static void build(App *a)
     gtk_container_add(GTK_CONTAINER(a->win), vbox);
     a->menubar = gtk_ui_manager_get_widget(a->ui, "/Menu");
     a->toolbar = gtk_ui_manager_get_widget(a->ui, "/Tools");
-    gtk_toolbar_set_style(GTK_TOOLBAR(a->toolbar), GTK_TOOLBAR_TEXT);
+    sculptor_toolbar_apply(a->toolbar, a->st.night);   /* 20 px, solo íconos: criterio de la familia */
     gtk_box_pack_start(GTK_BOX(vbox), a->menubar, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(vbox), a->toolbar, FALSE, FALSE, 0);
 

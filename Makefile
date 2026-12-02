@@ -41,7 +41,7 @@ APP  = selenographia
 # json de Uranographia; limb de Heliographia; sltime, moon, features, place y obs son propios.
 CORE = core/header.o core/image.o core/fits.o core/bmp.o core/load.o core/stats.o core/stretch.o \
        core/json.o core/limb.o core/sltime.o core/moon.o core/features.o core/place.o core/obs.o
-SRC  = src/moonmap.o src/imgload.o src/session.o src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/i18n.o src/app.o
+SRC  = src/moonmap.o src/imgload.o src/session.o src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/sculptor_icons.o src/sl_icons.o src/i18n.o src/app.o
 
 all: $(APP) $(MO)
 
