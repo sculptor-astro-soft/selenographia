@@ -99,14 +99,42 @@ make asan       # las mismas con AddressSanitizer y UBSan
 make install    # PREFIX=/usr/local; DESTDIR para paquetes. Sin «install -D»: anda con el install de los BSD
 ```
 
-Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99. En Slackware 15.0 está todo;
-en Debian/Ubuntu: `apt install build-essential libgtk2.0-dev gettext`. Hay un SlackBuild en `slackware/`.
+Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99. En Slackware 15.0 está todo.
+Hay un SlackBuild en `slackware/`.
 
 `tests/mkmoon DIR` genera tres imágenes lunares sintéticas (FITS) con la ubicación conocida, para probar el
 limbo y la ubicación por formaciones; imprime dónde están algunas formaciones en cada una.
 
 `tools/gazetteer.py` regenera `data/moon/features.tsv` desde el archivo oficial `MOON_nomenclature_center_pts.zip`
 del Gazetteer (https://planetarynames.wr.usgs.gov/GIS_Downloads).
+
+### Debian y Ubuntu
+
+GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04). Hacen falta el compilador, `pkg-config`,
+los archivos de desarrollo de GTK 2 (que traen también los de GLib, Cairo, Pango y Fontconfig) y `gettext`, que
+compila las traducciones:
+
+```sh
+sudo apt install build-essential pkg-config libgtk2.0-dev gettext git
+git clone https://github.com/sculptor-astro-soft/selenographia.git
+cd selenographia
+make
+make test
+sudo make install          # o ./selenographia sin instalar
+```
+
+No usa la red: no hace falta `curl`.
+
+Si falta algo, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con `build-essential`.
+
+En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
 
 ## Créditos
 
