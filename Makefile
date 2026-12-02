@@ -1,0 +1,96 @@
+# Selenographia — la Luna: efeméride, atlas y observaciones.
+# GTK 2.24 + Cairo. Compila en Slackware 15.0 (también 32 bits) y en cualquier Linux o BSD con GTK 2.24.
+#
+#   make            programa
+#   make test       pruebas del núcleo (no necesitan GTK)
+#   make asan       pruebas con AddressSanitizer y UBSan
+#   make install    PREFIX=/usr/local, DESTDIR para paquetes
+
+PREFIX    ?= /usr/local
+DATADIR   ?= $(PREFIX)/share/selenographia
+LOCALEDIR ?= $(PREFIX)/share/locale
+DESTDIR   ?=
+CC        ?= cc
+CFLAGS    ?= -O2 -g
+CFLAGS    += -std=gnu99 -Wall -Wextra -Wno-unused-parameter
+# Archivos de más de 2 GB también en sistemas de 32 bits.
+CPPFLAGS  += -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE
+LDLIBS    += -lm
+
+GTK_CFLAGS := $(shell pkg-config --cflags gtk+-2.0)
+GTK_LIBS   := $(shell pkg-config --libs gtk+-2.0)
+
+# Idiomas: el texto de las fuentes está en español; po/<idioma>.po lo traduce.
+LINGUAS = en fr pt
+MO      = $(LINGUAS:%=locale/%/LC_MESSAGES/selenographia.mo)
+I18N    = -DGETTEXT_PACKAGE='"selenographia"' -DLOCALEDIR='"$(LOCALEDIR)"'
+
+APP  = selenographia
+# core/: sin GTK. header, image, fits, bmp, load, stats y stretch vienen de Photometria;
+# json de Uranographia; limb de Heliographia; sltime, moon, features, place y obs son propios.
+CORE = core/header.o core/image.o core/fits.o core/bmp.o core/load.o core/stats.o core/stretch.o \
+       core/json.o core/limb.o core/sltime.o core/moon.o core/features.o core/place.o core/obs.o
+SRC  = src/moonmap.o src/imgload.o src/session.o src/settings.o src/cli.o src/dialogs.o src/splash.o src/i18n.o src/app.o
+
+all: $(APP) $(MO)
+
+$(APP): $(CORE) $(SRC)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(GTK_LIBS) $(LDLIBS)
+
+core/%.o: core/%.c core/*.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(I18N) -c -o $@ $<
+
+src/%.o: src/%.c src/*.h core/*.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -Wno-deprecated-declarations -DDATADIR='"$(DATADIR)"' $(I18N) $(GTK_CFLAGS) -c -o $@ $<
+
+locale/%/LC_MESSAGES/selenographia.mo: po/%.po
+	@mkdir -p $(dir $@)
+	msgfmt -c -o $@ $<
+
+# po/selenographia.pot desde las fuentes, y las traducciones al día con él
+pot:
+	xgettext --from-code=UTF-8 -k_ -kN_ -kC_:1c,2 --add-comments=TRANSLATORS: --package-name=Selenographia \
+	  --msgid-bugs-address=https://github.com/sculptor-astro-soft/selenographia/issues -o po/selenographia.pot core/*.c src/*.c
+update-po: pot
+	for l in $(LINGUAS); do msgmerge -q --backup=none -U po/$$l.po po/selenographia.pot; msgattrib --no-obsolete -o po/$$l.po po/$$l.po; done
+
+tests/test_core: tests/test_core.c $(CORE:.o=.c) core/*.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/test_core.c $(CORE:.o=.c) $(LDLIBS)
+
+test: tests/test_core
+	./tests/test_core
+
+asan:
+	$(CC) $(CPPFLAGS) -std=gnu99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+	    -o tests/test_core_asan tests/test_core.c $(CORE:.o=.c) -lm
+	./tests/test_core_asan
+
+# Sin «install -D» (GNU): así también anda con el install de los BSD.
+SHARE = $(DESTDIR)$(PREFIX)/share
+install: $(APP) $(MO)
+	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts $(DESTDIR)$(DATADIR)/moon \
+	  $(DESTDIR)$(DATADIR)/icons \
+	  $(SHARE)/applications $(SHARE)/doc/selenographia
+	install -m 755 $(APP) $(DESTDIR)$(PREFIX)/bin/$(APP)
+	install -m 644 data/themes/classic.gtkrc data/themes/night.gtkrc $(DESTDIR)$(DATADIR)/themes/
+	install -m 644 data/fonts/* $(DESTDIR)$(DATADIR)/fonts/
+	install -m 644 data/moon/* $(DESTDIR)$(DATADIR)/moon/
+	install -m 644 data/icons/* $(DESTDIR)$(DATADIR)/icons/
+	for l in $(LINGUAS); do mkdir -p $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES; \
+	  install -m 644 locale/$$l/LC_MESSAGES/selenographia.mo $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/; done
+	sed 's|/usr/local/share/selenographia|$(DATADIR)|' selenographia.desktop > $(SHARE)/applications/selenographia.desktop
+	install -m 644 README.md docs/DISENO.md $(SHARE)/doc/selenographia/
+
+uninstall:
+	rm -f $(DESTDIR)$(PREFIX)/bin/$(APP) $(SHARE)/applications/selenographia.desktop
+	for l in $(LINGUAS); do rm -f $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/selenographia.mo; done
+	rm -rf $(DESTDIR)$(DATADIR) $(SHARE)/doc/selenographia
+
+clean:
+	rm -rf locale
+	rm -f $(APP) core/*.o src/*.o tests/test_core tests/test_core_asan tests/mkmoon
+
+tests/mkmoon: tests/mkmoon.c $(CORE:.o=.c) core/*.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/mkmoon.c $(CORE:.o=.c) $(LDLIBS)
+
+.PHONY: all test asan install uninstall clean pot update-po

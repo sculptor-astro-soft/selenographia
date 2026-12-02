@@ -1,0 +1,663 @@
+/* Selenographia — el mapa ortográfico de la Luna.
+ * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
+#include "moonmap.h"
+#include "../core/sltime.h"
+#include "i18n.h"
+
+#include <pango/pangocairo.h>
+#include <pango/pangofc-fontmap.h>
+#include <fontconfig/fontconfig.h>
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define D2R (M_PI / 180.0)
+#define R2D (180.0 / M_PI)
+#define KM_PER_DEG (2 * M_PI * SL_MOON_RADIUS_KM / 360.0)
+
+static const char *SERIF_CAPS = "Marcellus SC, Serif";
+static const char *LABEL_FONT = "Sans";
+
+void moonmap_opts_default(MapOpts *o)
+{
+    memset(o, 0, sizeof *o);
+    o->zoom = 1;
+    o->grid = 0;
+    o->craters = 1;
+    o->names = 1;
+    o->terminator = 1;
+    o->cartouche = 1;
+    o->shade = 1;
+    o->libration = 1;
+    o->selected = -1;
+    o->name_scale = 1;
+}
+
+void moonmap_fonts(const char *datadir)
+{
+    static int done;
+    if (done) return;
+    done = 1;
+    static const char *files[] = { "MarcellusSC-Regular.ttf", "EBGaramond-Italic.ttf" };
+    int any = 0;
+    for (size_t i = 0; i < sizeof files / sizeof *files; i++) {
+        char p[1200];
+        snprintf(p, sizeof p, "%s/fonts/%s", datadir, files[i]);
+        if (FcConfigAppFontAddFile(FcConfigGetCurrent(), (const FcChar8 *)p)) any = 1;
+    }
+    if (any) {
+        PangoFontMap *fm = pango_cairo_font_map_get_default();
+        if (PANGO_IS_FC_FONT_MAP(fm)) pango_fc_font_map_config_changed(PANGO_FC_FONT_MAP(fm));
+    }
+}
+
+/* ---------- transformaciones ---------- */
+
+double moonmap_scale(const MapOpts *o, int w, int h)
+{
+    return (w < h ? w : h) * 0.45 * (o->zoom > 0 ? o->zoom : 1);
+}
+
+static void flips(const MapOpts *o, double *fx, double *fy)
+{
+    *fx = (o->south_up ? -1 : 1) * (o->mirror ? -1 : 1);
+    *fy = o->south_up ? -1 : 1;
+}
+
+void moonmap_disk_to_screen(const MapOpts *o, int w, int h, double xi, double eta, double *sx, double *sy)
+{
+    double s = moonmap_scale(o, w, h), fx, fy;
+    flips(o, &fx, &fy);
+    *sx = w / 2.0 + s * fx * (xi - o->pan_xi);
+    *sy = h / 2.0 - s * fy * (eta - o->pan_eta);
+}
+
+void moonmap_screen_to_disk(const MapOpts *o, int w, int h, double sx, double sy, double *xi, double *eta)
+{
+    double s = moonmap_scale(o, w, h), fx, fy;
+    flips(o, &fx, &fy);
+    *xi = (sx - w / 2.0) / (s * fx) + o->pan_xi;
+    *eta = -(sy - h / 2.0) / (s * fy) + o->pan_eta;
+}
+
+static void body_to_sky(const SlMoon *m, const float v[3], double out[3])
+{
+    for (int i = 0; i < 3; i++) out[i] = m->rot[i][0] * v[0] + m->rot[i][1] * v[1] + m->rot[i][2] * v[2];
+}
+
+static void sel_vec(double lon, double lat, float v[3])
+{
+    v[0] = (float)(cos(lat * D2R) * cos(lon * D2R));
+    v[1] = (float)(cos(lat * D2R) * sin(lon * D2R));
+    v[2] = (float)sin(lat * D2R);
+}
+
+/* ---------- colores ---------- */
+
+typedef struct { double r, g, b; } Rgb;
+
+static Rgb col_sky(const MapOpts *o)
+{
+    if (o->print) return (Rgb){ 1, 1, 1 };
+    if (o->night) return (Rgb){ 0.02, 0, 0 };
+    return (Rgb){ 0.043, 0.071, 0.125 };   /* #0b1220, la noche de la familia */
+}
+
+static void set_ink(cairo_t *cr, const MapOpts *o, double a)
+{
+    if (o->night) cairo_set_source_rgba(cr, 0.95, 0.22, 0.12, a);
+    else if (o->print) cairo_set_source_rgba(cr, 0.1, 0.1, 0.12, a);
+    else cairo_set_source_rgba(cr, 0.92, 0.90, 0.84, a);
+}
+
+static void set_gold(cairo_t *cr, const MapOpts *o, double a)
+{
+    if (o->night) cairo_set_source_rgba(cr, 1.0, 0.55, 0.2, a);
+    else if (o->print) cairo_set_source_rgba(cr, 0.55, 0.38, 0.05, a);
+    else cairo_set_source_rgba(cr, 0.851, 0.690, 0.329, a);   /* #d9b054 */
+}
+
+/* ---------- sombreado ---------- */
+
+typedef struct { float v[3]; float c_in, c_out; } Dark;
+
+static int dark_list(const SlFeatures *fs, Dark **out)
+{
+    int n = 0;
+    Dark *d = NULL;
+    if (fs)
+        for (int i = 0; i < fs->n; i++) {
+            const SlFeature *f = &fs->f[i];
+            if (!sl_ftype_is_dark(f->type) || f->diam < 40) continue;
+            Dark *nd = realloc(d, (size_t)(n + 1) * sizeof *d);
+            if (!nd) break;
+            d = nd;
+            /* El diámetro del Gazetteer es el mayor largo: el radio "efectivo" es menor. */
+            double r = f->diam / 2.0 / KM_PER_DEG * (f->diam > 600 ? 0.78 : 0.85) * D2R;
+            memcpy(d[n].v, f->v, sizeof d[n].v);
+            d[n].c_in = (float)cos(r * 0.8);
+            d[n].c_out = (float)cos(r * 1.12);
+            n++;
+        }
+    *out = d;
+    return n;
+}
+
+static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o)
+{
+    double x0, y0, x1, y1;
+    moonmap_disk_to_screen(o, w, h, -1, -1, &x0, &y0);
+    moonmap_disk_to_screen(o, w, h, 1, 1, &x1, &y1);
+    int ax = (int)floor(fmax(0, fmin(x0, x1))), bx = (int)ceil(fmin(w, fmax(x0, x1)));
+    int ay = (int)floor(fmax(0, fmin(y0, y1))), by = (int)ceil(fmin(h, fmax(y0, y1)));
+    cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, w, h);
+    if (cairo_surface_status(s) != CAIRO_STATUS_SUCCESS) return s;
+    cairo_surface_flush(s);
+    unsigned char *data = cairo_image_surface_get_data(s);
+    int stride = cairo_image_surface_get_stride(s);
+    memset(data, 0, (size_t)stride * (size_t)h);
+    Dark *dk;
+    int nd = dark_list(fs, &dk);
+    double u[3];
+    {
+        float sv[3];
+        sel_vec(m->sun_l, m->sun_b, sv);
+        u[0] = sv[0]; u[1] = sv[1]; u[2] = sv[2];
+    }
+    double sc = moonmap_scale(o, w, h);
+    for (int y = ay; y < by; y++) {
+        uint32_t *row = (uint32_t *)(data + (size_t)y * (size_t)stride);
+        for (int x = ax; x < bx; x++) {
+            double xi, eta;
+            moonmap_screen_to_disk(o, w, h, x + 0.5, y + 0.5, &xi, &eta);
+            double rr = sqrt(xi * xi + eta * eta);
+            double alpha = fmax(0, fmin(1, (1.0 - rr) * sc + 0.5));   /* borde suavizado */
+            if (alpha <= 0) continue;
+            if (rr >= 0.999999) { xi *= 0.999999 / rr; eta *= 0.999999 / rr; }
+            double r2 = xi * xi + eta * eta;
+            double z = sqrt(1.0 - r2);
+            /* Normal en el globo: rotᵀ·(ξ, η, ζ). */
+            double b0 = m->rot[0][0] * xi + m->rot[1][0] * eta + m->rot[2][0] * z;
+            double b1 = m->rot[0][1] * xi + m->rot[1][1] * eta + m->rot[2][1] * z;
+            double b2 = m->rot[0][2] * xi + m->rot[1][2] * eta + m->rot[2][2] * z;
+            double dark = 0;
+            for (int k = 0; k < nd; k++) {
+                double c = b0 * dk[k].v[0] + b1 * dk[k].v[1] + b2 * dk[k].v[2];
+                if (c <= dk[k].c_out) continue;
+                double t = c >= dk[k].c_in ? 1 : (c - dk[k].c_out) / (dk[k].c_in - dk[k].c_out);
+                t = t * t * (3 - 2 * t);
+                if (t > dark) dark = t;
+            }
+            double albedo = 0.86 - 0.36 * dark;
+            double mu0 = b0 * u[0] + b1 * u[1] + b2 * u[2];
+            double v;
+            if (mu0 > 0) {
+                v = albedo * 2.0 * mu0 / (mu0 + z + 0.02);
+                if (mu0 < 0.025) v *= 0.35 + 0.65 * mu0 / 0.025;   /* el terminador no es un filo */
+                if (v > 1) v = 1;
+            } else {
+                v = albedo * 0.055;   /* luz cenicienta */
+            }
+            Rgb c;
+            if (o->night) c = (Rgb){ 0.42 * v + 0.03, 0.02 * v, 0.01 * v };   /* oscuro: no encandila */
+            else if (o->print) c = (Rgb){ 0.15 + 0.8 * v, 0.15 + 0.79 * v, 0.15 + 0.76 * v };
+            else c = (Rgb){ 0.06 + 0.92 * v, 0.07 + 0.89 * v, 0.09 + 0.82 * v };
+            unsigned A = (unsigned)(alpha * 255 + 0.5);
+            unsigned R = (unsigned)(fmin(1, c.r) * alpha * 255 + 0.5);
+            unsigned G = (unsigned)(fmin(1, c.g) * alpha * 255 + 0.5);
+            unsigned B = (unsigned)(fmin(1, c.b) * alpha * 255 + 0.5);
+            row[x] = (A << 24) | (R << 16) | (G << 8) | B;
+        }
+    }
+    free(dk);
+    cairo_surface_mark_dirty(s);
+    return s;
+}
+
+void moonmap_cache_free(MapCache *c)
+{
+    if (c && c->shade) cairo_surface_destroy(c->shade);
+    if (c) memset(c, 0, sizeof *c);
+}
+
+/* ---------- líneas sobre la esfera ---------- */
+
+/* Polilínea de puntos en el sistema del cielo; solo los tramos visibles (ζ > 0). */
+static void sky_path(cairo_t *cr, const MapOpts *o, int w, int h, double (*p)[3], int n)
+{
+    int pen = 0;
+    for (int i = 0; i < n; i++) {
+        if (p[i][2] < 0) { pen = 0; continue; }
+        double sx, sy;
+        moonmap_disk_to_screen(o, w, h, p[i][0], p[i][1], &sx, &sy);
+        if (pen) cairo_line_to(cr, sx, sy); else cairo_move_to(cr, sx, sy);
+        pen = 1;
+    }
+}
+
+/* Círculo menor de radio ang (grados) alrededor de c (en el cielo). */
+static int small_circle(const double c[3], double ang, double (*p)[3], int n)
+{
+    double e1[3], e2[3];
+    double a[3] = { fabs(c[0]) < 0.9 ? 1 : 0, fabs(c[0]) < 0.9 ? 0 : 1, 0 };
+    e1[0] = a[1] * c[2] - a[2] * c[1];
+    e1[1] = a[2] * c[0] - a[0] * c[2];
+    e1[2] = a[0] * c[1] - a[1] * c[0];
+    double l = sqrt(e1[0] * e1[0] + e1[1] * e1[1] + e1[2] * e1[2]);
+    for (int i = 0; i < 3; i++) e1[i] /= l;
+    e2[0] = c[1] * e1[2] - c[2] * e1[1];
+    e2[1] = c[2] * e1[0] - c[0] * e1[2];
+    e2[2] = c[0] * e1[1] - c[1] * e1[0];
+    double ca = cos(ang * D2R), sa = sin(ang * D2R);
+    for (int k = 0; k < n; k++) {
+        double t = 2 * M_PI * k / (n - 1), ct = cos(t), st = sin(t);
+        for (int i = 0; i < 3; i++) p[k][i] = c[i] * ca + (e1[i] * ct + e2[i] * st) * sa;
+    }
+    return n;
+}
+
+static void draw_grid(cairo_t *cr, int w, int h, const SlMoon *m, const MapOpts *o)
+{
+    double step = o->zoom >= 4 ? 5 : o->zoom >= 2 ? 10 : 15;
+    double p[181][3];
+    set_ink(cr, o, o->print ? 0.25 : 0.18);
+    cairo_set_line_width(cr, 0.6);
+    for (double lon = -180; lon < 180; lon += step) {
+        int n = 0;
+        for (double lat = -90; lat <= 90.001 && n < 181; lat += 1, n++) {
+            float v[3];
+            sel_vec(lon, lat, v);
+            body_to_sky(m, v, p[n]);
+        }
+        sky_path(cr, o, w, h, p, n);
+        cairo_stroke(cr);
+    }
+    for (double lat = -90 + step; lat < 90; lat += step) {
+        int n = 0;
+        for (double lon = -180; lon <= 180.001 && n < 181; lon += 2, n++) {
+            float v[3];
+            sel_vec(lon, lat, v);
+            body_to_sky(m, v, p[n]);
+        }
+        sky_path(cr, o, w, h, p, n);
+        cairo_stroke(cr);
+    }
+    /* Ecuador y meridiano central un poco más marcados. */
+    set_ink(cr, o, o->print ? 0.45 : 0.32);
+    for (int k = 0; k < 2; k++) {
+        int n = 0;
+        for (double t = -90; t <= 90.001 && n < 181; t += 1, n++) {
+            float v[3];
+            sel_vec(k ? 0 : t, k ? t : 0, v);
+            body_to_sky(m, v, p[n]);
+        }
+        sky_path(cr, o, w, h, p, n);
+        cairo_stroke(cr);
+    }
+}
+
+static void draw_terminator(cairo_t *cr, int w, int h, const SlMoon *m, const MapOpts *o)
+{
+    float sv[3];
+    sel_vec(m->sun_l, m->sun_b, sv);
+    double c[3], p[121][3];
+    body_to_sky(m, sv, c);
+    small_circle(c, 90.0, p, 121);
+    set_gold(cr, o, 0.55);
+    cairo_set_line_width(cr, 1.0);
+    double dash[] = { 4, 3 };
+    cairo_set_dash(cr, dash, 2, 0);
+    sky_path(cr, o, w, h, p, 121);
+    cairo_stroke(cr);
+    cairo_set_dash(cr, NULL, 0, 0);
+}
+
+/* ---------- nombres ---------- */
+
+typedef struct { double x0, y0, x1, y1; } Box;
+
+static int box_free(const Box *b, int n, Box c)
+{
+    for (int i = 0; i < n; i++)
+        if (c.x0 < b[i].x1 && c.x1 > b[i].x0 && c.y0 < b[i].y1 && c.y1 > b[i].y0) return 0;
+    return 1;
+}
+
+typedef struct { int idx; double key; } Cand;
+
+static int cmp_cand(const void *a, const void *b)
+{
+    double d = ((const Cand *)b)->key - ((const Cand *)a)->key;
+    return d > 0 ? 1 : d < 0 ? -1 : 0;
+}
+
+static void label_text(const SlFeature *f, int letter_only, char *out, int len)
+{
+    if (letter_only) {
+        const char *sp = strrchr(f->name, ' ');
+        snprintf(out, (size_t)len, "%s", sp ? sp + 1 : f->name);
+    } else if (sl_ftype_is_dark(f->type)) {
+        /* MARE IMBRIUM, en versalitas espaciadas como en los atlas clásicos. */
+        int k = 0;
+        for (const char *p = f->name; *p && k < len - 2; p++) {
+            out[k++] = *p;
+            if (*p != ' ' && p[1] && k < len - 2) out[k++] = ' ';
+        }
+        out[k] = 0;
+    } else {
+        snprintf(out, (size_t)len, "%s", f->name);
+    }
+}
+
+static void draw_features(cairo_t *cr, int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o)
+{
+    if (!fs || fs->n == 0) return;
+    double s = moonmap_scale(o, w, h);
+    Cand *cand = malloc((size_t)fs->n * sizeof *cand);
+    if (!cand) return;
+    int nc = 0;
+    double p[49][3];
+    PangoLayout *lay = pango_cairo_create_layout(cr);
+
+    for (int i = 0; i < fs->n; i++) {
+        const SlFeature *f = &fs->f[i];
+        double c[3];
+        body_to_sky(m, f->v, c);
+        if (c[2] < -0.02) continue;
+        double sx, sy;
+        moonmap_disk_to_screen(o, w, h, c[0], c[1], &sx, &sy);
+        double ang = f->diam / 2.0 / KM_PER_DEG;           /* radio angular, grados */
+        double rpx = s * sin(fmin(ang, 90) * D2R);
+        if (sx + rpx < -40 || sx - rpx > w + 40 || sy + rpx < -40 || sy - rpx > h + 40) continue;
+        int dark = sl_ftype_is_dark(f->type);
+        int crater = f->type == SL_FT_CRATER || f->type == SL_FT_SATELLITE;
+        /* Contorno de los cráteres. */
+        if (o->craters && crater && rpx >= 3 && (f->type == SL_FT_CRATER || rpx >= 6)) {
+            small_circle(c, ang, p, rpx > 30 ? 49 : 25);
+            double alt = sl_sun_alt_at(m, f->lon, f->lat);
+            if (o->night) cairo_set_source_rgba(cr, 0.7, 0.05, 0.02, alt > 0 ? 0.5 : 0.35);
+            else if (o->print) cairo_set_source_rgba(cr, 0.1, 0.1, 0.1, 0.5);
+            else if (alt > 0) cairo_set_source_rgba(cr, 0.16, 0.15, 0.14, 0.42);
+            else cairo_set_source_rgba(cr, 0.8, 0.8, 0.85, 0.16);
+            cairo_set_line_width(cr, rpx > 20 ? 1.0 : 0.7);
+            sky_path(cr, o, w, h, p, rpx > 30 ? 49 : 25);
+            cairo_stroke(cr);
+        }
+        if (!o->names || c[2] < 0.03) continue;
+        /* Qué nombres según el tamaño en pantalla. */
+        double need = dark ? 22 : f->type == SL_FT_SATELLITE ? (o->zoom >= 2 ? 12 : 1e9) : f->type == SL_FT_CRATER ? 9 : 30;
+        if (f->type == SL_FT_ASTRONAUT || f->type == SL_FT_STATIO || f->type == SL_FT_ALBEDO) need = 60;
+        if (2 * rpx * sqrt(c[2]) < need) continue;
+        double key = dark ? 1e6 + f->diam : f->type == SL_FT_SATELLITE ? f->diam : 1e4 + f->diam;
+        if (i == o->selected) key = 1e9;
+        cand[nc++] = (Cand){ i, key };
+    }
+    qsort(cand, (size_t)nc, sizeof *cand, cmp_cand);
+
+    int maxbox = nc + 8;
+    Box *boxes = malloc((size_t)maxbox * sizeof *boxes);
+    int nb = 0;
+    if (!boxes) { free(cand); g_object_unref(lay); return; }
+    for (int k = 0; k < nc && nb < maxbox; k++) {
+        const SlFeature *f = &fs->f[cand[k].idx];
+        double c[3];
+        body_to_sky(m, f->v, c);
+        double sx, sy;
+        moonmap_disk_to_screen(o, w, h, c[0], c[1], &sx, &sy);
+        int dark = sl_ftype_is_dark(f->type);
+        double ang = f->diam / 2.0 / KM_PER_DEG, rpx = s * sin(fmin(ang, 90) * D2R);
+        int letter = f->type == SL_FT_SATELLITE && f->parent >= 0;
+        char txt[160];
+        label_text(f, letter, txt, sizeof txt);
+        double alt = sl_sun_alt_at(m, f->lon, f->lat);
+        int hot = !dark && alt > -0.5 && alt < 10 && f->diam >= 8;
+        double px = dark ? fmax(10, fmin(17, 8 + rpx / 25)) : letter ? 8.5 : fmax(9, fmin(12.5, 8.5 + rpx / 30));
+        px *= o->name_scale > 0 ? o->name_scale : 1;
+        PangoFontDescription *fd = pango_font_description_from_string(dark ? SERIF_CAPS : LABEL_FONT);
+        pango_font_description_set_absolute_size(fd, px * PANGO_SCALE);
+        if (hot) pango_font_description_set_weight(fd, PANGO_WEIGHT_BOLD);
+        pango_layout_set_font_description(lay, fd);
+        pango_font_description_free(fd);
+        pango_layout_set_text(lay, txt, -1);
+        int tw, th;
+        pango_layout_get_pixel_size(lay, &tw, &th);
+        double tx, ty;
+        if (dark || rpx > tw * 0.6) { tx = sx - tw / 2.0; ty = sy - th / 2.0; }
+        else { tx = sx + rpx * sqrt(fmax(c[2], 0.2)) + 2; ty = sy - th / 2.0; }
+        Box b = { tx - 1, ty, tx + tw + 1, ty + th };
+        if (b.x1 < 0 || b.x0 > w || b.y1 < 0 || b.y0 > h) continue;
+        if (!box_free(boxes, nb, b)) continue;
+        boxes[nb++] = b;
+        /* Un halo del color del fondo para que se lea sobre la Luna. */
+        cairo_move_to(cr, tx, ty);
+        pango_cairo_layout_path(cr, lay);
+        if (o->night) cairo_set_source_rgba(cr, 0, 0, 0, 0.75);
+        else if (o->print) cairo_set_source_rgba(cr, 1, 1, 1, 0.8);
+        else cairo_set_source_rgba(cr, 0.04, 0.06, 0.1, dark ? 0.35 : 0.55);
+        cairo_set_line_width(cr, 2.4);
+        cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+        cairo_stroke(cr);
+        cairo_move_to(cr, tx, ty);
+        double fade = alt < -1 && !o->print ? 0.55 : 1.0;   /* del lado nocturno, más tenues */
+        if (hot || cand[k].idx == o->selected) set_gold(cr, o, 1);
+        else if (dark) set_ink(cr, o, 0.8 * fade);
+        else set_ink(cr, o, 0.95 * fade);
+        pango_cairo_show_layout(cr, lay);
+    }
+    free(boxes);
+    free(cand);
+    g_object_unref(lay);
+}
+
+static void draw_selected(cairo_t *cr, int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o)
+{
+    if (!fs || o->selected < 0 || o->selected >= fs->n) return;
+    const SlFeature *f = &fs->f[o->selected];
+    double c[3], p[49][3];
+    body_to_sky(m, f->v, c);
+    if (c[2] < 0) return;
+    double ang = fmax(f->diam / 2.0 / KM_PER_DEG, 0.6);
+    small_circle(c, ang * 1.25, p, 49);
+    set_gold(cr, o, 0.95);
+    cairo_set_line_width(cr, 1.6);
+    sky_path(cr, o, w, h, p, 49);
+    cairo_stroke(cr);
+}
+
+/* ---------- alrededor del disco ---------- */
+
+static void text_at(cairo_t *cr, PangoLayout *lay, const char *font, double px, const char *s, double x, double y,
+                    double ax, double ay)
+{
+    PangoFontDescription *fd = pango_font_description_from_string(font);
+    pango_font_description_set_absolute_size(fd, px * PANGO_SCALE);
+    pango_layout_set_font_description(lay, fd);
+    pango_font_description_free(fd);
+    pango_layout_set_markup(lay, s, -1);
+    int tw, th;
+    pango_layout_get_pixel_size(lay, &tw, &th);
+    cairo_move_to(cr, x - ax * tw, y - ay * th);
+    pango_cairo_show_layout(cr, lay);
+}
+
+void moonmap_libration_text(const SlMoon *m, char *out, int len)
+{
+    double tot = hypot(m->l, m->b);
+    const char *ew = m->l >= 0 ? _("Este") : _("Oeste"), *ns = m->b >= 0 ? _("Norte") : _("Sur");
+    if (tot < 0.5) snprintf(out, (size_t)len, _("libración pequeña (%.1f°)"), tot);
+    else if (fabs(m->l) > 2.5 * fabs(m->b))
+        snprintf(out, (size_t)len, _("%.1f° hacia el limbo %s"), tot, ew);
+    else if (fabs(m->b) > 2.5 * fabs(m->l))
+        snprintf(out, (size_t)len, _("%.1f° hacia el limbo %s"), tot, ns);
+    else snprintf(out, (size_t)len, _("%.1f° hacia el %s-%s"), tot, ns, ew);
+}
+
+static void draw_frame(cairo_t *cr, int w, int h, const SlMoon *m, const MapOpts *o)
+{
+    PangoLayout *lay = pango_cairo_create_layout(cr);
+    /* Puntos cardinales del cielo. */
+    struct { double xi, eta; const char *t; } card[4] = {
+        { 0, 1, C_("punto cardinal", "N") }, { 0, -1, C_("punto cardinal", "S") },
+        { -1, 0, C_("punto cardinal", "E") }, { 1, 0, C_("punto cardinal", "O") } };
+    double s = moonmap_scale(o, w, h);
+    double off = 1 + 14.0 / s;
+    set_ink(cr, o, 0.7);
+    for (int i = 0; i < 4; i++) {
+        double sx, sy;
+        moonmap_disk_to_screen(o, w, h, card[i].xi * off, card[i].eta * off, &sx, &sy);
+        if (sx < 0 || sx > w || sy < 0 || sy > h) continue;
+        text_at(cr, lay, SERIF_CAPS, 12, card[i].t, sx, sy, 0.5, 0.5);
+    }
+    /* La libración: el limbo que se asoma. */
+    if (o->libration) {
+        double x0, y0;
+        sl_sel_to_disk(m, 0, 0, &x0, &y0);
+        double r = hypot(x0, y0);
+        if (r > 1e-4) {
+            double dx = -x0 / r, dy = -y0 / r, sx, sy, ex, ey;
+            moonmap_disk_to_screen(o, w, h, dx * 1.012, dy * 1.012, &sx, &sy);
+            moonmap_disk_to_screen(o, w, h, dx * (1 + 26 / s), dy * (1 + 26 / s), &ex, &ey);
+            set_gold(cr, o, 0.9);
+            cairo_set_line_width(cr, 2);
+            cairo_move_to(cr, ex, ey);
+            cairo_line_to(cr, sx, sy);
+            cairo_stroke(cr);
+            double ang = atan2(sy - ey, sx - ex);
+            cairo_move_to(cr, sx, sy);
+            cairo_line_to(cr, sx - 8 * cos(ang - 0.4), sy - 8 * sin(ang - 0.4));
+            cairo_line_to(cr, sx - 8 * cos(ang + 0.4), sy - 8 * sin(ang + 0.4));
+            cairo_close_path(cr);
+            cairo_fill(cr);
+        }
+    }
+    g_object_unref(lay);
+}
+
+static void draw_cartouche(cairo_t *cr, int w, int h, const SlMoon *m, const MapOpts *o)
+{
+    char date[40], lib[96], buf[1024];
+    sl_fmt_iso(m->jd, date, sizeof date, ' ');
+    moonmap_libration_text(m, lib, sizeof lib);
+    int sdm = (int)(m->sd / 60), sds = (int)fmod(m->sd, 60);
+    snprintf(buf, sizeof buf,
+             _("<b>%s UT</b>\nEdad %.1f d · iluminada %.0f %% · %s\nColongitud %.2f° · Sol en lat. %+.2f°\n"
+               "Libración l %+.2f° b %+.2f° · %s\nEje %.1f° · semidiámetro %d′ %02d″"),
+             date, m->age, m->illum * 100, m->waxing ? _("creciente") : _("menguante"), m->colong, m->sun_b,
+             m->l, m->b, lib, m->P, sdm, sds);
+    PangoLayout *lay = pango_cairo_create_layout(cr);
+    PangoFontDescription *fd = pango_font_description_from_string(LABEL_FONT);
+    pango_font_description_set_absolute_size(fd, 11 * PANGO_SCALE);
+    pango_layout_set_font_description(lay, fd);
+    pango_font_description_free(fd);
+    pango_layout_set_markup(lay, buf, -1);
+    int tw, th;
+    pango_layout_get_pixel_size(lay, &tw, &th);
+    double x = 10, y = h - th - 10;
+    cairo_rectangle(cr, x - 6, y - 5, tw + 12, th + 10);
+    Rgb bg = col_sky(o);
+    cairo_set_source_rgba(cr, bg.r, bg.g, bg.b, 0.82);
+    cairo_fill_preserve(cr);
+    set_gold(cr, o, 0.7);
+    cairo_set_line_width(cr, 1);
+    cairo_stroke(cr);
+    set_ink(cr, o, 0.95);
+    cairo_move_to(cr, x, y);
+    pango_cairo_show_layout(cr, lay);
+    g_object_unref(lay);
+}
+
+/* ---------- todo ---------- */
+
+void moonmap_draw(cairo_t *cr, int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o, MapCache *cache)
+{
+    Rgb bg = col_sky(o);
+    cairo_save(cr);
+    cairo_rectangle(cr, 0, 0, w, h);
+    cairo_clip(cr);
+    cairo_set_source_rgb(cr, bg.r, bg.g, bg.b);
+    cairo_paint(cr);
+
+    double key[12] = { w, h, m->jd, m->l, m->P, o->zoom, o->pan_xi, o->pan_eta,
+                       o->south_up * 2 + o->mirror, o->night * 2 + o->print, m->sun_l, (double)(fs ? fs->n : 0) };
+    if (o->shade) {
+        cairo_surface_t *sh = NULL;
+        if (cache && cache->shade && !memcmp(cache->key, key, sizeof key)) sh = cache->shade;
+        else {
+            sh = render_shade(w, h, m, fs, o);
+            if (cache) {
+                if (cache->shade) cairo_surface_destroy(cache->shade);
+                cache->shade = sh;
+                memcpy(cache->key, key, sizeof key);
+            }
+        }
+        cairo_set_source_surface(cr, sh, 0, 0);
+        cairo_paint(cr);
+        if (!cache) cairo_surface_destroy(sh);
+    } else {
+        double cx, cy;
+        moonmap_disk_to_screen(o, w, h, 0, 0, &cx, &cy);
+        cairo_arc(cr, cx, cy, moonmap_scale(o, w, h), 0, 2 * M_PI);
+        set_ink(cr, o, 0.8);
+        cairo_set_line_width(cr, 1.2);
+        cairo_stroke(cr);
+    }
+    if (o->grid) draw_grid(cr, w, h, m, o);
+    if (o->terminator) draw_terminator(cr, w, h, m, o);
+    draw_features(cr, w, h, m, fs, o);
+    draw_selected(cr, w, h, m, fs, o);
+    draw_frame(cr, w, h, m, o);
+    if (o->cartouche) draw_cartouche(cr, w, h, m, o);
+    cairo_restore(cr);
+}
+
+int moonmap_pick(const MapOpts *o, int w, int h, const SlMoon *m, const SlFeatures *fs, double sx, double sy)
+{
+    if (!fs) return -1;
+    double xi, eta, lon, lat;
+    moonmap_screen_to_disk(o, w, h, sx, sy, &xi, &eta);
+    if (!sl_disk_to_sel(m, xi, eta, &lon, &lat)) return -1;
+    double s = moonmap_scale(o, w, h);
+    /* Tolerancia: unos 6 píxeles; solo formaciones que se dibujan a este acercamiento. */
+    double tol = 6.0 / s * R2D;
+    double min_km = 5.0 / s * SL_MOON_RADIUS_KM;
+    return sl_features_at(fs, lon, lat, tol, min_km);
+}
+
+int moonmap_terminator_list(const SlMoon *m, const SlFeatures *fs, double min_km, double max_alt, int *out, int max)
+{
+    if (!fs) return 0;
+    Cand *c = malloc((size_t)fs->n * sizeof *c);
+    if (!c) return 0;
+    int n = 0;
+    for (int i = 0; i < fs->n; i++) {
+        const SlFeature *f = &fs->f[i];
+        if (f->diam < min_km || f->type == SL_FT_SATELLITE || f->type == SL_FT_ASTRONAUT || f->type == SL_FT_STATIO)
+            continue;
+        double xi, eta;
+        if (sl_sel_to_disk(m, f->lon, f->lat, &xi, &eta) < 0.15) continue;
+        double alt = sl_sun_alt_at(m, f->lon, f->lat);
+        if (alt < 0 || alt > max_alt) continue;
+        /* Las formaciones lineales (rimas, dorsos, valles…) dan su largo, no su ancho: pesan menos. */
+        int linear = f->type == SL_FT_RIMA || f->type == SL_FT_DORSUM || f->type == SL_FT_RUPES || f->type == SL_FT_CATENA ||
+                     f->type == SL_FT_VALLIS;
+        c[n++] = (Cand){ i, linear ? f->diam * 0.4 : f->diam };
+    }
+    qsort(c, (size_t)n, sizeof *c, cmp_cand);
+    if (n > max) n = max;
+    for (int i = 0; i < n; i++) out[i] = c[i].idx;
+    free(c);
+    return n;
+}
+
+int moonmap_png(const char *path, int size, const SlMoon *m, const SlFeatures *fs, const MapOpts *o)
+{
+    cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_RGB24, size, size);
+    cairo_t *cr = cairo_create(s);
+    moonmap_draw(cr, size, size, m, fs, o, NULL);
+    cairo_destroy(cr);
+    cairo_status_t st = cairo_surface_write_to_png(s, path);
+    cairo_surface_destroy(s);
+    return st == CAIRO_STATUS_SUCCESS ? 0 : -1;
+}
