@@ -1170,10 +1170,7 @@ msgid "Brillo"
 msgstr ""
 
 #: src/app.c:1811
-msgid ""
-"La Luna para observar: efeméride con libración y terminador, los nombres de "
-"la IAU sobre el mapa y sobre las propias imágenes, y las fichas de cada "
-"observación."
+msgid "Registro de observaciones lunares, relieve en el terminador y libraciones"
 msgstr ""
 
 #: src/app.c:1814

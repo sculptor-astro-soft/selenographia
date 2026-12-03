@@ -1808,8 +1808,7 @@ int main(int argc, char **argv)
     }
     app_apply_theme(a);
     const SplashText st = { "Selenographia", "The Moon, mapped and observed",
-        N_("La Luna para observar: efeméride con libración y terminador, los nombres de la IAU sobre el mapa y sobre "
-           "las propias imágenes, y las fichas de cada observación."), SL_VERSION };
+        N_("Registro de observaciones lunares, relieve en el terminador y libraciones"), SL_VERSION };
     if (a->st.splash) splash_show(splash_png, sizeof splash_png, &st);
     splash_step(0.2, _("Leyendo la nomenclatura de la IAU…"));
     char p[1200], err[256];
