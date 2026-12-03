@@ -1209,14 +1209,6 @@ msgstr "Bright (0.5–99.95 %)"
 msgid "Brillo"
 msgstr "Brightness"
 
-#: src/app.c:1811
-msgid ""
-"La Luna para observar: efeméride con libración y terminador, los nombres de "
-"la IAU sobre el mapa y sobre las propias imágenes, y las fichas de cada "
-"observación."
-msgstr ""
-"The Moon for observers: ephemeris with libration and terminator, the IAU "
-"names on the map and on your own images, and a card for each observation."
 
 #: src/app.c:1814
 msgid "Leyendo la nomenclatura de la IAU…"
