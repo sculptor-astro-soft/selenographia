@@ -1209,9 +1209,6 @@ msgstr "Bright (0.5–99.95 %)"
 msgid "Brillo"
 msgstr "Brightness"
 
-#: src/app.c:1811
-msgid "Registro de observaciones lunares, relieve en el terminador y libraciones"
-msgstr "Lunar observing log, relief along the terminator and librations"
 
 #: src/app.c:1814
 msgid "Leyendo la nomenclatura de la IAU…"

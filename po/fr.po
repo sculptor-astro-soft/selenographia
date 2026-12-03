@@ -1214,9 +1214,6 @@ msgstr "Brillant (0,5–99,95 %)"
 msgid "Brillo"
 msgstr "Luminosité"
 
-#: src/app.c:1811
-msgid "Registro de observaciones lunares, relieve en el terminador y libraciones"
-msgstr "Journal d'observations lunaires, relief le long du terminateur et librations"
 
 #: src/app.c:1814
 msgid "Leyendo la nomenclatura de la IAU…"

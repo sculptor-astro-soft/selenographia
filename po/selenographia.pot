@@ -1169,9 +1169,6 @@ msgstr ""
 msgid "Brillo"
 msgstr ""
 
-#: src/app.c:1811
-msgid "Registro de observaciones lunares, relieve en el terminador y libraciones"
-msgstr ""
 
 #: src/app.c:1814
 msgid "Leyendo la nomenclatura de la IAU…"
