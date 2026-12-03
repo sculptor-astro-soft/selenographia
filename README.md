@@ -151,8 +151,8 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
 - Módulos comunes de la familia (iguales en las cinco apps): `src/splash.*` y `src/splash_img.h` (el medallón de
   `art/splash/`, compilado con `tools/png2c.py`), `src/i18n.*` y `core/gettext.h`; `src/app_icon.*` y
-  `src/app_icon_img.h`, el ícono de la ventana (la constelación de Sculptor, `art/icon/`, se rehace con
-  `tools/app_icon.py`), que `make install` pone en el tema hicolor como `sculptor-astro-soft`.
+  `src/app_icon_img.h`, el ícono de la ventana (el dibujo del medallón sin el anillo, `art/icon/`, se rehace con
+  `make icon`), que `make install` pone en el tema hicolor como `selenographia`.
 
 ## Licencia
 

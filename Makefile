@@ -88,10 +88,12 @@ install: $(APP) $(MO)
 	for l in $(LINGUAS); do mkdir -p $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES; \
 	  install -m 644 locale/$$l/LC_MESSAGES/selenographia.mo $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/; done
 	install -m 644 selenographia.desktop $(SHARE)/applications/
-	# El ícono de la familia (la constelación de Sculptor, art/icon), en el tema hicolor.
-	for s in 16 22 24 32 48 64 128 256; do if [ -f art/icon/sculptor-astro-soft-$$s.png ]; then \
+	# El ícono de la app (el dibujo del medallón, art/icon), en el tema hicolor.
+	for s in 16 22 24 32 48 64 128 256; do if [ -f art/icon/selenographia-$$s.png ]; then \
 	  mkdir -p $(SHARE)/icons/hicolor/$${s}x$${s}/apps; \
-	  install -m 644 art/icon/sculptor-astro-soft-$$s.png $(SHARE)/icons/hicolor/$${s}x$${s}/apps/sculptor-astro-soft.png; fi; done
+	  install -m 644 art/icon/selenographia-$$s.png $(SHARE)/icons/hicolor/$${s}x$${s}/apps/selenographia.png; fi; done
+	mkdir -p $(SHARE)/icons/hicolor/scalable/apps
+	install -m 644 art/icon/selenographia.svg $(SHARE)/icons/hicolor/scalable/apps/
 	install -m 644 README.md docs/DISENO.md $(SHARE)/doc/selenographia/
 
 uninstall:
@@ -106,4 +108,8 @@ clean:
 tests/mkmoon: tests/mkmoon.c $(CORE:.o=.c) core/*.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tests/mkmoon.c $(CORE:.o=.c) $(LDLIBS)
 
-.PHONY: all test asan install uninstall clean pot update-po
+# Redibuja art/icon y src/app_icon_img.h desde el medallón (necesita rsvg-convert)
+icon:
+	python3 tools/app_icon.py art/splash/selenographia.svg selenographia art/icon && mv art/icon/app_icon_img.h src/
+
+.PHONY: icon all test asan install uninstall clean pot update-po
