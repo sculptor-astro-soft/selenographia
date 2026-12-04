@@ -2,20 +2,16 @@
 
 *The Moon, mapped and observed*
 
-**Selenographia** es la app de la Luna de [Sculptor Astro Soft](https://github.com/sculptor-astro-soft) para el
-escritorio Unix: la efeméride lunar calculada en el programa, un mapa de la Luna tal como se ve en ese momento
-(con la libración y el terminador) con los nombres de la IAU, y las fichas de cada observación, con sus imágenes y
-dibujos ubicados sobre la Luna para leer coordenadas selenográficas y ver los nombres sobre la propia imagen.
+**Selenographia** es la app de la Luna para el escritorio (Linux y otros Unix): la efeméride lunar calculada en el
+programa, un mapa de la Luna tal como se ve en ese momento (con la libración y el terminador) con los nombres de la
+IAU, y las fichas de cada observación, con sus imágenes y dibujos ubicados sobre la Luna para leer coordenadas
+selenográficas y ver los nombres sobre la propia imagen.
 
-Es la quinta de la familia de escritorio, junto con
-[Uranographia](https://github.com/sculptor-astro-soft/uranographia) (mapas estelares),
-[Photometria](https://github.com/sculptor-astro-soft/photometria) (procesamiento y fotometría),
-[Astrographia](https://github.com/sculptor-astro-soft/astrographia) (astrometría) y
-[Heliographia](https://github.com/sculptor-astro-soft/heliographia) (manchas solares). Está pensada para
-aficionados y para estudiantes de liceo y de los primeros años de facultad.
+Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
+Soft, que reúne los programas de escritorio. Está pensada para aficionados y para estudiantes de liceo y de los
+primeros años de facultad. Está escrita en C con GTK2 y Cairo, sin otras dependencias.
 
-Está escrita en C con GTK2 y Cairo, sin otras dependencias. Compila en Slackware 15.0 (también de 32 bits) y en
-cualquier Linux o BSD con GTK 2.24.
+**Página oficial:** [sculptor-astro.net/escritorio/selenographia.html](https://sculptor-astro.net/escritorio/selenographia.html)
 
 ![Selenographia 0.1: la Luna del 20 de diciembre de 2026 desde Montevideo, sur arriba](docs/captura.png)
 
@@ -53,7 +49,67 @@ cualquier Linux o BSD con GTK 2.24.
 - **Una tecla por control** (F1 las lista), **visión nocturna** (V o F12), **pantalla completa** (P o F11).
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
-## Línea de comandos
+## Instalar
+
+### Con la suite
+
+Selenographia se puede instalar sola o junto con las demás apps con el instalador de
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
+
+```sh
+git clone https://github.com/sculptor-astro-soft/observatorium.git
+cd observatorium
+./install.sh selenographia          # solo Selenographia; sin nombres, todas las apps
+```
+
+### Compilar desde el código
+
+```sh
+make            # el programa
+make test       # las pruebas del núcleo, sin GTK (efeméride contra Meeus, ubicación, limbo, fichas)
+make asan       # las mismas con AddressSanitizer y UBSan
+make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paquetes
+```
+
+Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99.
+No usa la red.
+
+`tests/mkmoon DIR` genera tres imágenes lunares sintéticas (FITS) con la ubicación conocida, para probar el
+limbo y la ubicación por formaciones; imprime dónde están algunas formaciones en cada una.
+
+`tools/gazetteer.py` regenera `data/moon/features.tsv` desde el archivo oficial
+`MOON_nomenclature_center_pts.zip` del Gazetteer (https://planetarynames.wr.usgs.gov/GIS_Downloads).
+
+**Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
+
+**Debian y Ubuntu:** GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04).
+
+```sh
+sudo apt install build-essential pkg-config libgtk2.0-dev gettext git
+git clone https://github.com/sculptor-astro-soft/selenographia.git
+cd selenographia
+make
+make test
+sudo make install          # o ./selenographia sin instalar
+```
+
+**Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git`
+
+**Otros Unix:** NetBSD, FreeBSD y OpenBSD, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
+Makefile usa `$(shell …)`).
+
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+
+## Uso
+
+### Línea de comandos
 
 Todo lo que se hace en lote también funciona sin ventana (y sin DISPLAY):
 
@@ -78,7 +134,7 @@ selenographia --open 2026-12-20_2330_refractor-80-f-15-sv205 --image 2   # abre 
 Fechas en UT; `--site LAT,LON[,ALT]` (longitud Este positiva) o el sitio de Preferencias; `--geocentric` sin sitio;
 `--data DIR` usa otra carpeta de datos.
 
-## Datos
+## Datos y archivos
 
 ```
 ~/.config/selenographia/desktop.ini        preferencias (orientación, observador, sitio, capas del mapa)
@@ -93,51 +149,7 @@ Fechas en UT; `--site LAT,LON[,ALT]` (longitud Este positiva) o el sitio de Pref
 Sin base de datos: la lista de fichas se arma recorriendo las carpetas. Las imágenes no se copian; la ficha guarda
 su ruta.
 
-## Compilar
-
-```
-make            # programa
-make test       # pruebas del núcleo, sin GTK (efeméride contra Meeus, ubicación, limbo, fichas)
-make asan       # las mismas con AddressSanitizer y UBSan
-make install    # PREFIX=/usr/local; DESTDIR para paquetes. Sin «install -D»: anda con el install de los BSD
-```
-
-Hace falta GTK 2.24 (con Cairo y Pango), gettext (`msgfmt`) y un compilador de C99. En Slackware 15.0 está todo.
-Hay un SlackBuild en `slackware/`.
-
-`tests/mkmoon DIR` genera tres imágenes lunares sintéticas (FITS) con la ubicación conocida, para probar el
-limbo y la ubicación por formaciones; imprime dónde están algunas formaciones en cada una.
-
-`tools/gazetteer.py` regenera `data/moon/features.tsv` desde el archivo oficial `MOON_nomenclature_center_pts.zip`
-del Gazetteer (https://planetarynames.wr.usgs.gov/GIS_Downloads).
-
-### Debian y Ubuntu
-
-GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04). Hacen falta el compilador, `pkg-config`,
-los archivos de desarrollo de GTK 2 (que traen también los de GLib, Cairo, Pango y Fontconfig) y `gettext`, que
-compila las traducciones:
-
-```sh
-sudo apt install build-essential pkg-config libgtk2.0-dev gettext git
-git clone https://github.com/sculptor-astro-soft/selenographia.git
-cd selenographia
-make
-make test
-sudo make install          # o ./selenographia sin instalar
-```
-
-No usa la red: no hace falta `curl`.
-
-Si falta algo, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
-
-```sh
-pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
-msgfmt --version                      # viene con gettext
-```
-
-Las pruebas (`make test`) no necesitan GTK: alcanza con `build-essential`.
-
-En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
+El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`.
 
 ## Créditos
 
@@ -149,11 +161,17 @@ En Fedora: `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext`.
 - Mapa de la Luna: mosaico LROC WAC y relieve LOLA del CGI Moon Kit de NASA's Scientific Visualization Studio
   (NASA/GSFC/Arizona State University; dominio público). Origen y sumas de control en `data/moon/CREDITS`.
 - Fuentes de la presentación: Marcellus SC y EB Garamond (SIL Open Font License, ver `data/fonts`).
-- Módulos comunes de la familia (iguales en las cinco apps): `src/splash.*` y `src/splash_img.h` (el medallón de
+- Módulos comunes de la familia (iguales en todas las apps): `src/splash.*` y `src/splash_img.h` (el medallón de
   `art/splash/`, compilado con `tools/png2c.py`), `src/i18n.*` y `core/gettext.h`; `src/app_icon.*` y
   `src/app_icon_img.h`, el ícono de la ventana (el dibujo del medallón sin el anillo, `art/icon/`, se rehace con
   `make icon`), que `make install` pone en el tema hicolor como `selenographia`.
 
+## Autor
+
+**MSc. Santiago Roland**, astrónomo, [Sculptor Astro Soft](https://sculptor-astro.net).
+
+Para el desarrollo de esta aplicación se utilizó la asistencia de herramientas de inteligencia artificial.
+
 ## Licencia
 
-GNU General Public License, versión 3 o posterior. © 2026 Sculptor Astro Soft.
+GNU General Public License, versión 3 o posterior (ver [`LICENSE`](LICENSE)). © 2026 Santiago Roland, Sculptor Astro Soft.
