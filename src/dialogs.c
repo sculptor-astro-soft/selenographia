@@ -1,6 +1,7 @@
 /* Selenographia — diálogos: instrumentos, observación, preferencias, formación, notas, teclas.
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior.
  * (Los de instrumentos, observación nueva y notas vienen de Heliographia.) */
+#include "about.h"
 #include "app.h"
 #include "session.h"
 #include "version.h"
@@ -648,13 +649,13 @@ void sl_keys_dialog(App *a)
 
 void sl_about_dialog(App *a)
 {
-    sl_message(a, GTK_MESSAGE_INFO,
-               _("Selenographia %s\nThe Moon, mapped and observed\n\n"
-               "Efeméride lunar local con libración y terminador, nombres IAU sobre la Luna y sobre las propias imágenes, "
-               "y fichas de observación.\n\n"
-               "Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
-               "Efeméride según J. Meeus, Astronomical Algorithms (caps. 47, 48 y 53).\n"
-               "Nomenclatura: Gazetteer of Planetary Nomenclature, IAU WGPSN / USGS (dominio público).\n"
-               "Núcleo FITS de Photometria; limbo de Heliographia."),
-               SL_VERSION);
+    const AboutText t = { "selenographia", "Selenographia", SL_VERSION,
+        "Lunar observing log, relief along the terminator and librations",
+        _("Efeméride lunar local con libración y terminador, nombres IAU sobre la Luna y sobre las propias "
+                 "imágenes, y fichas de observación.\n"
+                 "\n"
+                 "Efeméride según J. Meeus, Astronomical Algorithms (caps. 47, 48 y 53). Nomenclatura: Gazetteer of "
+                 "Planetary Nomenclature, IAU WGPSN / USGS (dominio público). Núcleo FITS de Photometria; limbo de "
+                 "Heliographia.") };
+    about_show(GTK_WINDOW(a->win), &t, NULL, NULL, NULL);
 }

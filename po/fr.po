@@ -2266,3 +2266,42 @@ msgstr "Démarrage…"
 #: src/splash.c:195
 msgid "Listo."
 msgstr "Prêt."
+
+#: src/about.c
+#, c-format
+msgid "Acerca de %s"
+msgstr "À propos de %s"
+
+#: src/about.c
+#, c-format
+msgid "versión %s"
+msgstr "version %s"
+
+#: src/about.c
+msgid "Desarrollo"
+msgstr "Développement"
+
+#: src/about.c
+msgid "Código fuente"
+msgstr "Code source"
+
+#: src/about.c
+msgid "Apoyá el desarrollo"
+msgstr "Soutenir le développement"
+
+#: src/about.c
+msgid "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
+msgstr "C'est un logiciel libre (GPL v3 ou ultérieure) : gratuit, et il le restera. S'il vous est utile, vous pouvez soutenir son développement par une contribution volontaire."
+
+#: src/about.c
+msgid "Contribuir con PayPal"
+msgstr "Contribuer avec PayPal"
+
+#: src/about.c
+#, c-format
+msgid "Los programas de %s"
+msgstr "Les programmes de %s"
+
+#: src/about.c
+msgid "Efeméride lunar local con libración y terminador, nombres IAU sobre la Luna y sobre las propias imágenes, y fichas de observación.\n\nEfeméride según J. Meeus, Astronomical Algorithms (caps. 47, 48 y 53). Nomenclatura: Gazetteer of Planetary Nomenclature, IAU WGPSN / USGS (dominio público). Núcleo FITS de Photometria; limbo de Heliographia."
+msgstr "Éphéméride lunaire locale avec libration et terminateur, noms UAI sur la Lune et sur vos propres images, et fiches d'observation.\n\nÉphéméride d'après J. Meeus, Astronomical Algorithms (chap. 47, 48 et 53). Nomenclature : Gazetteer of Planetary Nomenclature, IAU WGPSN / USGS (domaine public). Noyau FITS de Photometria ; limbe d'Heliographia."
