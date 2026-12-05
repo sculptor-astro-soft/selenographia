@@ -26,7 +26,9 @@ primeros años de facultad. Está escrita en C con GTK2 y Cairo, sin otras depen
   con el relieve del **LOLA** que da volumen y sombras cerca del terminador, la luz cenicienta del lado nocturno,
   terminador, contornos de cráteres, grilla selenográfica, y los **nombres IAU** según el acercamiento. Los que
   están cerca del terminador (sombras largas) salen en dorado. Norte o sur arriba (hemisferio sur), espejo de la
-  diagonal, una flecha en el limbo que la libración deja asomar y un cartucho con los datos. Hora con
+  diagonal, una flecha en el limbo que la libración deja asomar y un cartucho con los datos. Con Mapa →
+  *Luna realista (LRO)* (tecla R) se elige entre el mosaico real y una Luna esquemática, con los mares como
+  manchas, más liviana y más clara para imprimir. Hora con
   «Ahora», ± 1 h y ± 1 día. Al arrastrar se corre lo ya dibujado y al acercar con la rueda hay una vista previa
   rápida, para que ande bien en máquinas viejas.
 - **Para mirar ahora**: la lista de formaciones con el Sol entre 0° y 8° de altura, de mayor a menor.
@@ -117,6 +119,7 @@ Todo lo que se hace en lote también funciona sin ventana (y sin DISPLAY):
 selenographia --ephem "2026-12-20 23:30" --site -34.90,-56.17
 selenographia --map luna.png "2026-12-20 23:30" --south --size 1600
 selenographia --map plato.png --zoom 4 --center Plato --grid
+selenographia --map esquema.png --schematic --print  # Luna esquemática, en papel
 selenographia --tonight                          # formaciones cerca del terminador ahora
 selenographia --feature Copernicus               # datos, Sol, próximo amanecer y atardecer
 selenographia --search "sea of"                  # buscar por nombre
@@ -133,6 +136,28 @@ selenographia --open 2026-12-20_2330_refractor-80-f-15-sv205 --image 2   # abre 
 
 Fechas en UT; `--site LAT,LON[,ALT]` (longitud Este positiva) o el sitio de Preferencias; `--geocentric` sin sitio;
 `--data DIR` usa otra carpeta de datos.
+
+### Teclas
+
+F1 las muestra todas. Las de una letra no actúan mientras se escribe en un campo.
+
+| Tecla | Qué hace |
+|---|---|
+| 1 / 2 | vista Mapa / Imagen |
+| H | el mapa ahora (hora actual) |
+| [ / ] · { / } | una hora antes / después · un día antes / después |
+| S · E | norte o sur arriba · espejo Este-Oeste (diagonal) |
+| G · T · K · B | grilla selenográfica · terminador · contornos de cráteres · nombres |
+| R | Luna realista (LRO) o esquemática |
+| / | buscar una formación |
+| + / − / 0 · flechas | acercar / alejar / todo (la rueda también acerca) · mover |
+| N · I / D | observación nueva · importar imágenes / dibujos |
+| Tab / Mayús+Tab | imagen siguiente / anterior |
+| L | buscar el limbo (radio fijo de la efeméride) |
+| M · clic derecho | marcar una formación en la imagen · quitar la marca más cercana |
+| C · A | sellar (cerrar) la observación · agregar una nota |
+| V o F12 · P o F11 | visión nocturna · pantalla completa |
+| Esc · Ctrl+Q | salir del modo marcar o de la pantalla completa · salir |
 
 ## Datos y archivos
 
