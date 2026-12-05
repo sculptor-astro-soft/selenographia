@@ -189,7 +189,8 @@ El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.co
 - Módulos comunes de la familia (iguales en todas las apps): `src/splash.*` y `src/splash_img.h` (el medallón de
   `art/splash/`, compilado con `tools/png2c.py`), `src/i18n.*` y `core/gettext.h`; `src/app_icon.*` y
   `src/app_icon_img.h`, el ícono de la ventana (el dibujo del medallón sin el anillo, `art/icon/`, se rehace con
-  `make icon`), que `make install` pone en el tema hicolor como `selenographia`.
+  `make icon`), que `make install` pone en el tema hicolor como `selenographia`.; `src/sculptor_icons.*`, la barra de
+  herramientas con el criterio común (los dibujos propios de Selenographia están en `src/sl_icons.c`).
 
 ## Autor
 
@@ -200,3 +201,10 @@ Para el desarrollo de esta aplicación se utilizó la asistencia de herramientas
 ## Licencia
 
 GNU General Public License, versión 3 o posterior (ver [`LICENSE`](LICENSE)). © 2026 Santiago Roland, Sculptor Astro Soft.
+
+Datos de terceros:
+
+- Nomenclatura lunar (`data/moon/features.tsv`): Gazetteer of Planetary Nomenclature, IAU/USGS, dominio público.
+- Mosaico LROC y relieve LOLA (`data/moon/albedo.jpg`, `data/moon/relief.jpg`): NASA, dominio público.
+- Tablas 47.A y 47.B de Meeus (`core/meeus47.h`): tomadas de soniakeys/meeus, licencia MIT.
+- Fuentes Marcellus SC y EB Garamond (`data/fonts`): SIL Open Font License 1.1.
