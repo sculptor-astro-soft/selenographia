@@ -109,6 +109,26 @@ msgfmt --version                      # viene con gettext
 
 Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 
+### Desinstalar
+
+`uninstall.sh` borra todo lo que puso `make install`: el programa, sus datos (mapas, nomenclatura, fuentes,
+temas), las traducciones, la entrada del menú, los íconos y la documentación. Muestra la lista y pregunta antes de
+borrar. Después pregunta aparte, con «no» como respuesta por defecto, si borrar también **tus datos**: las
+observaciones, los instrumentos y las preferencias (ver [Datos y archivos](#datos-y-archivos)).
+
+```sh
+sh /usr/local/share/selenographia/uninstall.sh      # el instalado: anda aunque ya no esté la carpeta del código
+sudo sh /usr/local/share/selenographia/uninstall.sh # si se instaló con sudo (los datos son los de tu usuario)
+sh uninstall.sh --prefix /usr                       # desde la carpeta del código, otro PREFIX
+sh uninstall.sh --dry-run                           # solo muestra lo que borraría
+sh uninstall.sh --yes                               # sin preguntar; conserva tus datos
+sh uninstall.sh --yes --purge                       # sin preguntar; borra también tus datos
+```
+
+Las imágenes y dibujos originales nunca se borran: las fichas guardan solo su ruta. Tampoco se borra
+`~/.config/sculptor-astro-soft/` (el idioma y el perfil del observador), que es de toda la suite.
+`make uninstall` (con el mismo `PREFIX` de la instalación) borra lo instalado sin preguntar y sin tocar tus datos.
+
 ## Uso
 
 ### Línea de comandos
