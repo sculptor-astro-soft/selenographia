@@ -99,11 +99,18 @@ install: $(APP) $(MO)
 	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
 	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
 	install -m 644 README.md docs/DISENO.md $(SHARE)/doc/selenographia/
+	# el desinstalador, para usarlo aunque ya no esté la carpeta del código
+	install -m 755 uninstall.sh $(DESTDIR)$(DATADIR)/uninstall.sh
 
+# Sin preguntas y sin tocar los datos del usuario; uninstall.sh hace lo mismo preguntando, y ofrece borrarlos.
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/$(APP) $(SHARE)/applications/selenographia.desktop
 	for l in $(LINGUAS); do rm -f $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/selenographia.mo; done
 	rm -rf $(DESTDIR)$(DATADIR) $(SHARE)/doc/selenographia
+	rm -f $(SHARE)/icons/hicolor/*/apps/selenographia.png $(SHARE)/icons/hicolor/scalable/apps/selenographia.svg
+	if [ -z "$(DESTDIR)" ] && { [ -f $(PREFIX)/share/icons/hicolor/index.theme ] || \
+	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
+	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
 
 clean:
 	rm -rf locale
