@@ -94,6 +94,7 @@ install: $(APP) $(MO)
 	  install -m 644 art/icon/selenographia-$$s.png $(SHARE)/icons/hicolor/$${s}x$${s}/apps/selenographia.png; fi; done
 	mkdir -p $(SHARE)/icons/hicolor/scalable/apps
 	install -m 644 art/icon/selenographia.svg $(SHARE)/icons/hicolor/scalable/apps/
+	install -m 755 uninstall.sh $(DESTDIR)$(DATADIR)/uninstall.sh
 # si ya hay una caché de íconos en este PREFIX, se rehace: con una caché vieja el menú no ve el ícono nuevo
 	if [ -z "$(DESTDIR)" ] && { [ -f $(PREFIX)/share/icons/hicolor/index.theme ] || \
 	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
@@ -102,15 +103,10 @@ install: $(APP) $(MO)
 	# el desinstalador, para usarlo aunque ya no esté la carpeta del código
 	install -m 755 uninstall.sh $(DESTDIR)$(DATADIR)/uninstall.sh
 
-# Sin preguntas y sin tocar los datos del usuario; uninstall.sh hace lo mismo preguntando, y ofrece borrarlos.
+# Lo instalado, sin preguntar y sin tocar los archivos del usuario (para eso, ./uninstall.sh).
+# Con un PREFIX en la carpeta personal, deja la carpeta de datos si también tiene archivos del usuario.
 uninstall:
-	rm -f $(DESTDIR)$(PREFIX)/bin/$(APP) $(SHARE)/applications/selenographia.desktop
-	for l in $(LINGUAS); do rm -f $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/selenographia.mo; done
-	rm -rf $(DESTDIR)$(DATADIR) $(SHARE)/doc/selenographia
-	rm -f $(SHARE)/icons/hicolor/*/apps/selenographia.png $(SHARE)/icons/hicolor/scalable/apps/selenographia.svg
-	if [ -z "$(DESTDIR)" ] && { [ -f $(PREFIX)/share/icons/hicolor/index.theme ] || \
-	     [ -f $(PREFIX)/share/icons/hicolor/icon-theme.cache ]; }; then \
-	  gtk-update-icon-cache -q -f -t $(PREFIX)/share/icons/hicolor || true; fi
+	sh uninstall.sh --prefix $(DESTDIR)$(PREFIX) --keep-data --yes
 
 clean:
 	rm -rf locale
