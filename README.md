@@ -111,23 +111,22 @@ Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
 
 ### Desinstalar
 
-`uninstall.sh` borra todo lo que puso `make install`: el programa, sus datos (mapas, nomenclatura, fuentes,
-temas), las traducciones, la entrada del menú, los íconos y la documentación. Muestra la lista y pregunta antes de
-borrar. Después pregunta aparte, con «no» como respuesta por defecto, si borrar también **tus datos**: las
-observaciones, los instrumentos y las preferencias (ver [Datos y archivos](#datos-y-archivos)).
-
 ```sh
-sh /usr/local/share/selenographia/uninstall.sh      # el instalado: anda aunque ya no esté la carpeta del código
-sudo sh /usr/local/share/selenographia/uninstall.sh # si se instaló con sudo (los datos son los de tu usuario)
-sh uninstall.sh --prefix /usr                       # desde la carpeta del código, otro PREFIX
-sh uninstall.sh --dry-run                           # solo muestra lo que borraría
-sh uninstall.sh --yes                               # sin preguntar; conserva tus datos
-sh uninstall.sh --yes --purge                       # sin preguntar; borra también tus datos
+./uninstall.sh                                   # desde el código fuente
+/usr/local/share/selenographia/uninstall.sh  # sin el código: make install deja una copia
 ```
 
-Las imágenes y dibujos originales nunca se borran: las fichas guardan solo su ruta. Tampoco se borra
-`~/.config/sculptor-astro-soft/` (el idioma y el perfil del observador), que es de toda la suite.
-`make uninstall` (con el mismo `PREFIX` de la instalación) borra lo instalado sin preguntar y sin tocar tus datos.
+Borra **solo Selenographia**: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la documentación.
+Después **pregunta si se borran también tus archivos de Selenographia** (`~/.local/share/selenographia`, `~/.config/selenographia`,
+`~/.cache/selenographia`); por omisión se conservan. Si hace falta, pide `sudo` solo; los archivos que borra son los del
+usuario que lo llamó.
+
+**Nunca toca lo que comparten todas las apps** (`~/.config/sculptor-astro-soft`: el idioma y el perfil del
+observador). Eso se ofrece borrar solo al desinstalar la suite entera, con `observatorium/uninstall.sh`.
+
+Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--prefix`. Sin preguntas: `--purge` borra
+también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
+lo instalado.
 
 ## Uso
 
