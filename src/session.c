@@ -9,6 +9,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include "../core/sas_compat.h"
 
 int sl_find_limb(SlObs *o, int index, const PmImage *img, double r_fixed, const SlFeatures *fs, char *msg, size_t len)
 {
@@ -50,7 +51,7 @@ int sl_import(SlObs *o, const char *path, SlImageKind kind, const SlFeatures *fs
         sl_img_thumb_store(o->dir, path, pb);
         g_object_unref(pb);
     }
-    const char *b = strrchr(path, '/');
+    const char *b = sas_last_sep(path);
     snprintf(msg, len, _("%s: %d×%d%s"), b ? b + 1 : path, info.w, info.h,
              info.jd > 0 ? _(", con hora en la cabecera") : "");
     double r = sl_obs_radius_px(o, &o->images[idx]);

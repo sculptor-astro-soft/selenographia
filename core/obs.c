@@ -16,6 +16,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "sas_compat.h"
 
 static const char *METHOD_ID[] = { "imaging", "afocal", "visual" };
 static const char *METHOD_NAME[] = { N_("Cámara a foco primario"), N_("Afocal (ocular + celular)"), N_("Visual (dibujo)") };
@@ -222,7 +223,7 @@ void sl_mkdirs(const char *path)
     char tmp[1024];
     snprintf(tmp, sizeof tmp, "%s", path);
     for (char *p = tmp + 1; *p; p++)
-        if (*p == '/') { *p = 0; mkdir(tmp, 0755); *p = '/'; }
+        if (SAS_IS_SEP(*p)) { char c = *p; *p = 0; mkdir(tmp, 0755); *p = c; }
     mkdir(tmp, 0755);
 }
 
@@ -235,10 +236,10 @@ void sl_set_data_dir(const char *dir)
 const char *sl_data_dir(void)
 {
     if (g_datadir[0]) return g_datadir;
-    const char *env = getenv("SELENOGRAPHIA_DATA"), *xdg = getenv("XDG_DATA_HOME"), *home = getenv("HOME");
+    const char *env = getenv("SELENOGRAPHIA_DATA");
+    char base[900];
     if (env && env[0]) snprintf(g_datadir, sizeof g_datadir, "%s", env);
-    else if (xdg && xdg[0]) snprintf(g_datadir, sizeof g_datadir, "%s/selenographia", xdg);
-    else snprintf(g_datadir, sizeof g_datadir, "%s/.local/share/selenographia", home ? home : "/tmp");
+    else snprintf(g_datadir, sizeof g_datadir, "%s/selenographia", sas_user_data_dir(base, sizeof base));
     sl_mkdirs(g_datadir);
     return g_datadir;
 }
@@ -368,7 +369,7 @@ SlObs *sl_obs_load(const char *dir, char *err, size_t errlen)
     snprintf(o->dir, sizeof o->dir, "%s", dir);
     copystr(o->id, sizeof o->id, json_str(json_get(r, "id"), ""));
     if (!o->id[0]) {
-        const char *b = strrchr(dir, '/');
+        const char *b = sas_last_sep(dir);
         copystr(o->id, sizeof o->id, b ? b + 1 : dir);
     }
     o->jd = jget_date(r, "date_ut");

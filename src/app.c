@@ -25,6 +25,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../core/sas_compat.h"
 
 #define D2R (M_PI / 180.0)
 #define R2D (180.0 / M_PI)
@@ -71,7 +72,7 @@ static void pump(void)
 
 static const char *base_name(const char *p)
 {
-    const char *b = strrchr(p, '/');
+    const char *b = sas_last_sep(p);
     return b ? b + 1 : p;
 }
 
@@ -1787,10 +1788,12 @@ static void build(App *a)
 
 int main(int argc, char **argv)
 {
+    sas_crash_handler("selenographia"); /* Windows: si se cae, dice dónde */
+    sas_args_utf8(&argc, &argv);      /* Windows: los nombres de archivo con tildes, en UTF-8 */
     i18n_init(LOCALEDIR);
     for (int i = 1; i + 1 < argc; i++)
         if (!strcmp(argv[i], "--data")) sl_set_data_dir(argv[i + 1]);
-    if (sl_cli_wants(argc, argv)) return sl_cli_run(argc, argv);
+    if (sl_cli_wants(argc, argv)) { sas_attach_console(); return sl_cli_run(argc, argv); }
 
     App *a = g_new0(App, 1);
     a->cur = -1;
