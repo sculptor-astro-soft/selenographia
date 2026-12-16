@@ -1,7 +1,7 @@
 # Selenographia — diseño (1-dic-2026)
 
 App de escritorio de Sculptor Astro Soft sobre la Luna. Quinta de la familia: Uranographia (mapas y SkyView),
-Photometria (procesamiento), Astrographia (astrometría), Heliographia (manchas solares) y Selenographia.
+Photometria (procesamiento), Astrometria (astrometría), Heliographia (manchas solares) y Selenographia.
 
 ## 1. Decisiones
 
