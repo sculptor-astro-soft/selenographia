@@ -131,7 +131,7 @@ static void icon_south(cairo_t *cr)
     cairo_move_to(cr, 12, 3.5); cairo_line_to(cr, 15, 12); cairo_line_to(cr, 9, 12); cairo_close_path(cr); cairo_fill(cr);
 }
 
-/* Espejo: el de Astrographia (triángulo lleno y su reflejo). */
+/* Espejo: el de Astrometria (triángulo lleno y su reflejo). */
 static void icon_mirror(cairo_t *cr)
 {
     cairo_set_line_width(cr, 1.2);
