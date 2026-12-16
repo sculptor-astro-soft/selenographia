@@ -8,6 +8,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "../core/sas_compat.h"
 
 #ifndef DATADIR
 #define DATADIR "/usr/local/share/selenographia"
@@ -138,8 +139,12 @@ const char *app_datadir(void)
     const char *env = getenv("SELENOGRAPHIA_SHARE");
     if (env && has_data(env)) { snprintf(dir, sizeof dir, "%s", env); return dir; }
     char exe[1024];
+#ifdef _WIN32
+    ssize_t n = -1;                     /* Windows: share\selenographia junto a bin\, abajo */
+#else
     ssize_t n = readlink("/proc/self/exe", exe, sizeof exe - 1);
     if (n <= 0) n = readlink("/proc/curproc/exe", exe, sizeof exe - 1);
+#endif
     if (n > 0) {
         exe[n] = 0;
         char *d = g_path_get_dirname(exe);
@@ -159,6 +164,8 @@ const char *app_datadir(void)
         g_free(d);
     }
     if (has_data("data")) { snprintf(dir, sizeof dir, "data"); return dir; }
-    snprintf(dir, sizeof dir, "%s", DATADIR);
+    char top[400];                      /* Windows: …\share\selenographia, junto a bin\ */
+    if (sas_prog_dir(top, sizeof top)) snprintf(dir, sizeof dir, "%s\\share\\selenographia", top);
+    else snprintf(dir, sizeof dir, "%s", DATADIR);
     return dir;
 }

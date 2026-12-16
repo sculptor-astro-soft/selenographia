@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include "../core/sas_compat.h"
 
 static int fails, checks;
 
@@ -109,6 +110,7 @@ static void test_features(void)
 {
     char err[256];
     int ok = sl_features_load("data/moon/features.tsv", &FS, err, sizeof err);
+    if (ok != 0) ok = sl_features_load("share/selenographia/moon/features.tsv", &FS, err, sizeof err);   /* el zip de Windows */
     CHECK(ok == 0, "%s", err);
     if (ok) return;
     CHECK(FS.n > 9000, "%d formaciones", FS.n);
@@ -253,9 +255,7 @@ static void test_obs(void)
     CHECK(n == 1, "lista");
     sl_strv_free(v, n);
     sl_obs_free(o);
-    char cmd[200];
-    snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
-    if (system(cmd)) {}
+    sas_rmtree(dir);
 }
 
 int main(void)

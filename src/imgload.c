@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
+#include "../core/sas_compat.h"
 
 static PmImage *to_luma(PmImage *img)
 {
@@ -129,7 +130,7 @@ static void cache_path(const char *obsdir, const char *path, char *out, size_t n
 {
     unsigned long h = 5381;
     for (const char *p = path; *p; p++) h = h * 33 + (unsigned char)*p;
-    const char *base = strrchr(path, '/');
+    const char *base = sas_last_sep(path);
     snprintf(out, n, "%s/cache/%08lx-%.60s.png", obsdir, h & 0xffffffffUL, base ? base + 1 : path);
 }
 

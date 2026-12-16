@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include "../core/sas_compat.h"
 
 static void usage(FILE *f)
 {
@@ -224,7 +225,7 @@ static void print_obs(const SlObs *o)
            m.illum * 100, m.age);
     for (int i = 0; i < o->nimages; i++) {
         const SlImage *im = &o->images[i];
-        const char *b = strrchr(im->path, '/');
+        const char *b = sas_last_sep(im->path);
         printf(_("  %2d %s %s  %d×%d  %s"), i + 1, im->kind == SL_KIND_DRAWING ? _("dibujo") : _("imagen"),
                b ? b + 1 : im->path, im->w, im->h, _(PLACE_NAME[im->placement]));
         if (im->place.ok) printf(_(" (radio %.0f px, giro %.1f°%s, residuo %.1f px)"), sl_place_radius_px(&im->place),

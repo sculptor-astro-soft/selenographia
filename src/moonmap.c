@@ -6,13 +6,16 @@
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <pango/pangocairo.h>
-#include <pango/pangofc-fontmap.h>
+#ifndef _WIN32
 #include <fontconfig/fontconfig.h>
+#include <pango/pangofc-fontmap.h>
+#endif
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../core/sas_compat.h"
 
 #define D2R (M_PI / 180.0)
 #define R2D (180.0 / M_PI)
@@ -46,12 +49,18 @@ void moonmap_fonts(const char *datadir)
     for (size_t i = 0; i < sizeof files / sizeof *files; i++) {
         char p[1200];
         snprintf(p, sizeof p, "%s/fonts/%s", datadir, files[i]);
+#ifdef _WIN32                     /* solo para este proceso, como con fontconfig */
+        if (sas_add_font(p)) any = 1;
+    }
+    (void)any;
+#else
         if (FcConfigAppFontAddFile(FcConfigGetCurrent(), (const FcChar8 *)p)) any = 1;
     }
     if (any) {
         PangoFontMap *fm = pango_cairo_font_map_get_default();
         if (PANGO_IS_FC_FONT_MAP(fm)) pango_fc_font_map_config_changed(PANGO_FC_FONT_MAP(fm));
     }
+#endif
 }
 
 /* ---------- transformaciones ---------- */

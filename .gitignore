@@ -5,3 +5,5 @@
 *.o
 *.tmp[0-9]*
 locale/
+/build-win/
+__pycache__/
