@@ -28,6 +28,22 @@ jobs:
       APP: selenographia
       NAME: Selenographia
     steps:
+      # paso: corre una orden y, si falla, deja sus últimas líneas como anotación de error (se ven en el PR sin
+      # abrir el registro de la acción)
+      - name: Ayuda para los pasos
+        run: |
+          cat > "$RUNNER_TEMP/paso.sh" <<'EOF'
+          paso() {
+              if "$@" > "$RUNNER_TEMP/paso.log" 2>&1; then r=0; else r=$?; fi
+              cat "$RUNNER_TEMP/paso.log"
+              if [ $r -ne 0 ]; then
+                  m=$(tail -n 40 "$RUNNER_TEMP/paso.log" | sed -e 's/%/%25/g' -e 's/\r//g' | awk 'BEGIN{ORS="%0A"}{print}')
+                  echo "::error title=Falló: $*::$m"
+              fi
+              return $r
+          }
+          EOF
+
       - name: Código de la app
         uses: actions/checkout@v4
         with:
@@ -41,10 +57,11 @@ jobs:
 
       - name: Herramientas (MinGW-w64, autotools, meson, NSIS)
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake \
+          . "$RUNNER_TEMP/paso.sh"
+          paso sudo apt-get update -qq
+          paso sudo apt-get install -y -qq gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake \
             libtool gettext autopoint pkg-config zip nsis ca-certificates
-          pip install --break-system-packages meson ninja
+          paso pip install --break-system-packages meson ninja
 
       - name: Caché de la pila de GTK2 para Windows
         id: deps
@@ -55,15 +72,16 @@ jobs:
 
       - name: Pila de GTK2 para Windows 7
         if: steps.deps.outputs.cache-hit != 'true'
-        run: sh observatorium/windows/build-deps.sh
+        run: . "$RUNNER_TEMP/paso.sh"; paso sh observatorium/windows/build-deps.sh
 
       - name: Zip portable
-        run: sh observatorium/windows/make-app.sh "$APP" app
+        run: . "$RUNNER_TEMP/paso.sh"; paso sh observatorium/windows/make-app.sh "$APP" app
 
       - name: Instalador
         run: |
+          . "$RUNNER_TEMP/paso.sh"
           DIR=observatorium/windows/build/i686/$APP-win7-i686
-          sh app/windows/make-installer.sh "$DIR" "$PWD/$NAME-windows-instalador.exe"
+          paso sh app/windows/make-installer.sh "$DIR" "$PWD/$NAME-windows-instalador.exe"
           cp "$DIR.zip" "$NAME-windows-portable.zip"
           sha256sum "$NAME-windows-instalador.exe" "$NAME-windows-portable.zip" > SHA256SUMS.txt
           cat SHA256SUMS.txt
