@@ -105,6 +105,13 @@ static void update_mode(App *a)
 
 void app_apply_theme(App *a)
 {
+#ifdef _WIN32
+    /* El tema MS-Windows dibuja entradas, listas, botones y la barra con Windows mismo e ignora los colores de los
+     * gtkrc: la visión nocturna salía medio blanca. Con la visión nocturna o el aspecto clásico, el tema Raleigh
+     * (viene en el zip), que sí los toma; al apagarlos, otra vez el aspecto de Windows. Igual que Uranographia. */
+    g_object_set(gtk_settings_get_default(), "gtk-theme-name",
+                 a->st.night || a->st.classic_theme ? "Raleigh" : "MS-Windows", NULL);
+#endif
     char **files = g_new0(char *, a->n_rc_default + 3);
     int k = 0;
     for (int i = 0; i < a->n_rc_default; i++) files[k++] = g_strdup(a->rc_default[i]);

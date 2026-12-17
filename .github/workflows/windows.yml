@@ -80,6 +80,19 @@ jobs:
       - name: Zip portable
         run: . "$RUNNER_TEMP/paso.sh"; paso sh observatorium/windows/make-app.sh "$APP" app
 
+      # Las pruebas del núcleo compiladas para Windows, corridas con Wine desde la carpeta de la app (leen
+      # data/moon); las DLL (libintl, zlib) se buscan en la pila.
+      - name: Pruebas con Wine
+        working-directory: app
+        run: |
+          . "$RUNNER_TEMP/paso.sh"
+          sudo dpkg --add-architecture i386
+          paso sudo apt-get update -qq
+          paso sudo apt-get install -y -qq wine32 wine
+          export WINEDEBUG=-all WINEPATH="$GITHUB_WORKSPACE/observatorium/windows/build/i686/root/bin"
+          paso wine build-win/tests/test_core.exe
+          grep -q " 0 fallas" "$RUNNER_TEMP/paso.log" || { echo "::error title=Pruebas con Wine::$(tail -n 3 "$RUNNER_TEMP/paso.log" | tr '\n' ' ')"; exit 1; }
+
       - name: Instalador
         run: |
           . "$RUNNER_TEMP/paso.sh"
