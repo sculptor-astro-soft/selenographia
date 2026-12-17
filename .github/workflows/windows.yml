@@ -55,12 +55,15 @@ jobs:
           repository: sculptor-astro-soft/observatorium
           path: observatorium
 
+      # La pila usa también herramientas de GLib y gdk-pixbuf de la máquina que compila (glib-mkenums,
+      # glib-genmarshal, gdk-pixbuf-csource…), que el runner no trae.
       - name: Herramientas (MinGW-w64, autotools, meson, NSIS)
         run: |
           . "$RUNNER_TEMP/paso.sh"
           paso sudo apt-get update -qq
           paso sudo apt-get install -y -qq gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake \
-            libtool gettext autopoint pkg-config zip nsis ca-certificates
+            libtool gettext autopoint pkg-config zip nsis ca-certificates \
+            libglib2.0-dev-bin libglib2.0-bin libgdk-pixbuf2.0-bin gtk-update-icon-cache
           paso pip install --break-system-packages meson ninja
 
       - name: Caché de la pila de GTK2 para Windows
