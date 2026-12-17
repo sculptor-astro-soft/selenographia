@@ -2,10 +2,10 @@
 
 *The Moon, mapped and observed*
 
-**Selenographia** es la app de la Luna para el escritorio (Linux y otros Unix): la efeméride lunar calculada en el
-programa, un mapa de la Luna tal como se ve en ese momento (con la libración y el terminador) con los nombres de la
-IAU, y las fichas de cada observación, con sus imágenes y dibujos ubicados sobre la Luna para leer coordenadas
-selenográficas y ver los nombres sobre la propia imagen.
+**Selenographia** es la app de la Luna para el escritorio (Linux y otros Unix, y Windows): la efeméride lunar
+calculada en el programa, un mapa de la Luna tal como se ve en ese momento (con la libración y el terminador) con
+los nombres de la IAU, y las fichas de cada observación, con sus imágenes y dibujos ubicados sobre la Luna para leer
+coordenadas selenográficas y ver los nombres sobre la propia imagen.
 
 Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
 Soft, que reúne los programas de escritorio. Está pensada para aficionados y para estudiantes de liceo y de los
@@ -53,10 +53,14 @@ primeros años de facultad. Está escrita en C con GTK2 y Cairo, sin otras depen
 
 ## Instalar
 
+En **Windows**, con el instalador (ver [Windows](#windows), más abajo). En **Linux y los BSD**, se compila: con
+el instalador de la suite o desde este repositorio.
+
 ### Con la suite
 
 Selenographia se puede instalar sola o junto con las demás apps con el instalador de
-[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium):
+[Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium), en Linux y en los BSD (en los BSD
+usa `gmake` solo):
 
 ```sh
 git clone https://github.com/sculptor-astro-soft/observatorium.git
@@ -137,6 +141,37 @@ Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--
 también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
 lo instalado.
 
+### Windows
+
+Windows 7 en adelante (7, 8, 8.1, 10 y 11). Es un programa de 32 bits: anda también en los Windows de 64.
+
+- **[Instalador](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/selenographia-win7-setup.exe)**:
+  instala en `Archivos de programa\Sculptor Observatorium\Selenographia`, con el acceso en el menú Inicio (carpeta
+  «Sculptor Observatorium») y, si se quiere, en el escritorio. El instalador sale en el idioma de Windows (español,
+  inglés, francés o portugués).
+- **[Zip portable](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/selenographia-win7-i686.zip)**:
+  sin instalar nada; se descomprime en cualquier lugar (también un pendrive) y se abre `bin\selenographia.exe`.
+
+Los dos salen de la [versión «windows»](https://github.com/sculptor-astro-soft/selenographia/releases/tag/windows),
+que se arma sola con cada cambio en `main` (la acción [`windows.yml`](.github/workflows/windows.yml)). Como el
+programa no está firmado, Windows puede avisar al abrir el instalador: «Más información» → «Ejecutar de todas formas».
+
+**Desinstalar:** desde «Agregar o quitar programas» (o «Aplicaciones» en Windows 10 y 11). Borra solo Selenographia
+y después pregunta si se borran también tus archivos (`%LOCALAPPDATA%\selenographia`); por omisión se conservan.
+Nunca toca `%LOCALAPPDATA%\sculptor-astro-soft`, el idioma que comparten las apps de la suite. El zip portable se
+borra borrando la carpeta.
+
+**Armarlo desde Linux**, con MinGW-w64 y la pila de GTK2 para Windows 7 de
+[observatorium/windows](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows) (`apt install nsis`
+para el instalador):
+
+```sh
+cd observatorium
+sh windows/build-deps.sh                                # la pila, una sola vez
+sh windows/make-app.sh selenographia ../selenographia   # el zip: windows/build/i686/selenographia-win7-i686.zip
+sh ../selenographia/windows/make-installer.sh windows/build/i686/selenographia-win7-i686
+```
+
 ## Uso
 
 ### Línea de comandos
@@ -202,7 +237,10 @@ F1 las muestra todas. Las de una letra no actúan mientras se escribe en un camp
 Sin base de datos: la lista de fichas se arma recorriendo las carpetas. Las imágenes no se copian; la ficha guarda
 su ruta.
 
-El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`.
+En Windows, todo eso (preferencias, instrumentos y observaciones) va a `%LOCALAPPDATA%\selenographia`.
+
+El idioma se elige una vez para todas las apps de la suite y se guarda en `~/.config/sculptor-astro-soft/`
+(en Windows, `%LOCALAPPDATA%\sculptor-astro-soft`).
 
 ## Créditos
 

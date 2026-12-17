@@ -1,0 +1,134 @@
+# Selenographia para Windows: con cada cambio en main se arma el zip portable y el instalador, y se publican en
+# la versión «windows» del repositorio (se reemplaza cada vez: siempre es la última de main). En un PR se arman
+# igual, para ver que compila, y quedan como artefactos de la acción, sin publicar.
+#
+# Todo se compila en Linux con MinGW-w64, con la pila de GTK2 para Windows 7 de observatorium/windows
+# (build-deps.sh tarda unos 10 minutos la primera vez; después queda en la caché de la acción).
+
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', 'tests/data/**', '.github/ISSUE_TEMPLATE/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: ubuntu-24.04
+    env:
+      APP: selenographia
+      NAME: Selenographia
+    steps:
+      # paso: corre una orden y, si falla, deja sus últimas líneas como anotación de error (se ven en el PR sin
+      # abrir el registro de la acción)
+      - name: Ayuda para los pasos
+        run: |
+          cat > "$RUNNER_TEMP/paso.sh" <<'EOF'
+          paso() {
+              if "$@" > "$RUNNER_TEMP/paso.log" 2>&1; then r=0; else r=$?; fi
+              cat "$RUNNER_TEMP/paso.log"
+              if [ $r -ne 0 ]; then
+                  m=$(tail -n 40 "$RUNNER_TEMP/paso.log" | sed -e 's/%/%25/g' -e 's/\r//g' | awk 'BEGIN{ORS="%0A"}{print}')
+                  echo "::error title=Falló: $*::$m"
+              fi
+              return $r
+          }
+          EOF
+
+      - name: Código de la app
+        uses: actions/checkout@v4
+        with:
+          path: app
+
+      - name: Código de la suite (observatorium/windows)
+        uses: actions/checkout@v4
+        with:
+          repository: sculptor-astro-soft/observatorium
+          path: observatorium
+
+      # La pila usa también herramientas de GLib y gdk-pixbuf de la máquina que compila (glib-mkenums,
+      # glib-genmarshal, gdk-pixbuf-csource…), que el runner no trae.
+      - name: Herramientas (MinGW-w64, autotools, meson, NSIS)
+        run: |
+          . "$RUNNER_TEMP/paso.sh"
+          paso sudo apt-get update -qq
+          paso sudo apt-get install -y -qq gcc-mingw-w64-i686 g++-mingw-w64-i686 mingw-w64-tools autoconf automake \
+            libtool gettext autopoint pkg-config zip nsis ca-certificates \
+            libglib2.0-dev-bin libglib2.0-bin libgdk-pixbuf2.0-bin gtk-update-icon-cache
+          paso pip install --break-system-packages meson ninja
+
+      - name: Caché de la pila de GTK2 para Windows
+        id: deps
+        uses: actions/cache@v4
+        with:
+          path: observatorium/windows/build/i686/root
+          key: win7-i686-${{ hashFiles('observatorium/windows/build-deps.sh', 'observatorium/windows/SHA256SUMS') }}
+
+      - name: Pila de GTK2 para Windows 7
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: . "$RUNNER_TEMP/paso.sh"; paso sh observatorium/windows/build-deps.sh
+
+      - name: Zip portable
+        run: . "$RUNNER_TEMP/paso.sh"; paso sh observatorium/windows/make-app.sh "$APP" app
+
+      # Las pruebas del núcleo compiladas para Windows, corridas con Wine desde la carpeta de la app (leen
+      # data/moon); las DLL (libintl, zlib) se buscan en la pila.
+      - name: Pruebas con Wine
+        working-directory: app
+        run: |
+          . "$RUNNER_TEMP/paso.sh"
+          sudo dpkg --add-architecture i386
+          paso sudo apt-get update -qq
+          paso sudo apt-get install -y -qq wine32 wine
+          export WINEDEBUG=-all WINEPATH="$GITHUB_WORKSPACE/observatorium/windows/build/i686/root/bin"
+          paso wine build-win/tests/test_core.exe
+          grep -q " 0 fallas" "$RUNNER_TEMP/paso.log" || { echo "::error title=Pruebas con Wine::$(tail -n 3 "$RUNNER_TEMP/paso.log" | tr '\n' ' ')"; exit 1; }
+
+      - name: Instalador
+        run: |
+          . "$RUNNER_TEMP/paso.sh"
+          DIR=observatorium/windows/build/i686/$APP-win7-i686
+          paso sh app/windows/make-installer.sh "$DIR" "$PWD/$APP-win7-setup.exe"
+          cp "$DIR.zip" "$APP-win7-i686.zip"
+          sha256sum "$APP-win7-setup.exe" "$APP-win7-i686.zip" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Guardar como artefactos
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}-windows
+          path: |
+            ${{ env.APP }}-win7-setup.exe
+            ${{ env.APP }}-win7-i686.zip
+            SHA256SUMS.txt
+
+      - name: Publicar en la versión «windows»
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n 's/^#define SL_VERSION "\(.*\)"/\1/p' app/src/version.h)
+          SHORT=$(echo "$GITHUB_SHA" | cut -c1-7)
+          cat > notas.md <<EOF
+          $NAME $VERSION para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11; 32 bits, anda también en los de 64).
+          Se arma sola con cada cambio en \`main\`: esta es la de \`$SHORT\`.
+
+          - **$APP-win7-setup.exe**: instala en «Archivos de programa\\Sculptor Observatorium\\$NAME», con el
+            acceso en el menú Inicio. Se desinstala desde «Agregar o quitar programas».
+          - **$APP-win7-i686.zip**: sin instalar; se descomprime y se abre \`bin\\$APP.exe\`.
+
+          Windows puede avisar que el programa no está firmado: «Más información» → «Ejecutar de todas formas».
+          EOF
+          gh release delete windows --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          gh release create windows --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "$NAME para Windows (última de main)" --notes-file notas.md \
+            "$APP-win7-setup.exe" "$APP-win7-i686.zip" SHA256SUMS.txt
