@@ -1,11 +1,13 @@
 # Selenographia
 
+<img src="docs/banner.png" alt="Selenographia: la pantalla con la que arranca" width="600">
+
 *The Moon, mapped and observed*
 
-**Selenographia** es la app de la Luna para el escritorio (Linux y otros Unix, y Windows): la efeméride lunar
-calculada en el programa, un mapa de la Luna tal como se ve en ese momento (con la libración y el terminador) con
-los nombres de la IAU, y las fichas de cada observación, con sus imágenes y dibujos ubicados sobre la Luna para leer
-coordenadas selenográficas y ver los nombres sobre la propia imagen.
+**Selenographia** es la app de la Luna para el escritorio (GNU/Linux, BSD y Windows): la efeméride lunar calculada en
+el programa, un mapa de la Luna tal como se ve en ese momento (con la libración y el terminador) con los nombres de la
+IAU, y las fichas de cada observación, con sus imágenes y dibujos ubicados sobre la Luna para leer coordenadas
+selenográficas y ver los nombres sobre la propia imagen.
 
 Es parte de la suite [Sculptor Observatorium](https://github.com/sculptor-astro-soft/observatorium) de Sculptor Astro
 Soft, que reúne los programas de escritorio. Está pensada para aficionados y para estudiantes de liceo y de los
@@ -53,8 +55,45 @@ primeros años de facultad. Está escrita en C con GTK2 y Cairo, sin otras depen
 
 ## Instalar
 
-En **Windows**, con el instalador (ver [Windows](#windows), más abajo). En **Linux y los BSD**, se compila: con
-el instalador de la suite o desde este repositorio.
+| Sistema | Cómo |
+|---|---|
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/selenographia-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh selenographia`) o [compilando](#gnulinux) |
+| **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
+
+### Windows 7, 8, 8.1, 10 y 11
+
+Windows 7 en adelante (7, 8, 8.1, 10 y 11). Es un programa de 32 bits: anda también en los Windows de 64.
+
+- **[Instalador](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/selenographia-win7-setup.exe)**:
+  instala en `Archivos de programa\Sculptor Observatorium\Selenographia`, con el acceso en el menú Inicio (carpeta
+  «Sculptor Observatorium») y, si se quiere, en el escritorio. El instalador sale en el idioma de Windows (español,
+  inglés, francés o portugués).
+- **[Zip portable](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/selenographia-win7-i686.zip)**:
+  sin instalar nada; se descomprime en cualquier lugar (también un pendrive) y se abre `bin\selenographia.exe`.
+
+Los dos salen de la [versión «windows»](https://github.com/sculptor-astro-soft/selenographia/releases/tag/windows),
+que se arma sola con cada cambio en `main` (la acción [`windows.yml`](.github/workflows/windows.yml)). Como el
+programa no está firmado, Windows puede avisar al abrir el instalador: «Más información» → «Ejecutar de todas formas».
+
+**Desinstalar:** desde «Agregar o quitar programas» (o «Aplicaciones» en Windows 10 y 11). Borra solo Selenographia
+y después pregunta si se borran también tus archivos (`%LOCALAPPDATA%\selenographia`); por omisión se conservan.
+Nunca toca `%LOCALAPPDATA%\sculptor-astro-soft`, el idioma que comparten las apps de la suite. El zip portable se
+borra borrando la carpeta.
+
+**Armarlo desde Linux**, con MinGW-w64 y la pila de GTK2 para Windows 7 de
+[observatorium/windows](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows) (`apt install nsis`
+para el instalador):
+
+```sh
+cd observatorium
+sh windows/build-deps.sh                                # la pila, una sola vez
+sh windows/make-app.sh selenographia ../selenographia   # el zip: windows/build/i686/selenographia-win7-i686.zip
+sh ../selenographia/windows/make-installer.sh windows/build/i686/selenographia-win7-i686
+```
+
+Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
+[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
 
 ### Con la suite
 
@@ -86,6 +125,17 @@ limbo y la ubicación por formaciones; imprime dónde están algunas formaciones
 `tools/gazetteer.py` regenera `data/moon/features.tsv` desde el archivo oficial
 `MOON_nomenclature_center_pts.zip` del Gazetteer (https://planetarynames.wr.usgs.gov/GIS_Downloads).
 
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+
+#### GNU/Linux
+
 **Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
 
 **Debian y Ubuntu:** GTK 2 sigue en los repositorios (Debian 12 y 13, Ubuntu 22.04 y 24.04).
@@ -101,26 +151,33 @@ sudo make install          # o ./selenographia sin instalar
 
 **Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel gettext git`
 
+#### BSD
+
 **FreeBSD** (y GhostBSD), con GNU make:
 
 ```sh
 pkg install gtk2 pkgconf gettext-tools gmake git
+git clone https://github.com/sculptor-astro-soft/selenographia.git
+cd selenographia
 gmake
 gmake test
 gmake install              # en /usr/local
 ```
 
-**Otros BSD:** NetBSD, OpenBSD y DragonFly, con GTK 2 de pkgsrc o de ports y GNU make (`gmake`, porque el
-Makefile usa `$(shell …)`).
-
-**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+**NetBSD**, con los paquetes de pkgsrc (`pkgin`) y GNU make. GTK y gettext quedan en `/usr/pkg`, y el
+Makefile los busca ahí solo:
 
 ```sh
-pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
-msgfmt --version                      # viene con gettext
+pkgin install gtk2+ pkg-config gettext-tools gmake git
+git clone https://github.com/sculptor-astro-soft/selenographia.git
+cd selenographia
+gmake
+gmake test
+gmake install              # en /usr/local, como root (su, sudo o doas)
 ```
 
-Las pruebas (`make test`) no necesitan GTK: alcanza con un compilador de C.
+**OpenBSD y DragonFly:** lo mismo, con GTK 2 de sus paquetes (en OpenBSD, `pkg_add gtk+2 gettext-tools gmake git`) y
+`gmake`.
 
 ### Desinstalar
 
@@ -140,37 +197,6 @@ observador). Eso se ofrece borrar solo al desinstalar la suite entera, con `obse
 Busca solo dónde está instalada (si no, en `/usr/local`); para otro lugar, `--prefix`. Sin preguntas: `--purge` borra
 también tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo
 lo instalado.
-
-### Windows
-
-Windows 7 en adelante (7, 8, 8.1, 10 y 11). Es un programa de 32 bits: anda también en los Windows de 64.
-
-- **[Instalador](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/selenographia-win7-setup.exe)**:
-  instala en `Archivos de programa\Sculptor Observatorium\Selenographia`, con el acceso en el menú Inicio (carpeta
-  «Sculptor Observatorium») y, si se quiere, en el escritorio. El instalador sale en el idioma de Windows (español,
-  inglés, francés o portugués).
-- **[Zip portable](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/selenographia-win7-i686.zip)**:
-  sin instalar nada; se descomprime en cualquier lugar (también un pendrive) y se abre `bin\selenographia.exe`.
-
-Los dos salen de la [versión «windows»](https://github.com/sculptor-astro-soft/selenographia/releases/tag/windows),
-que se arma sola con cada cambio en `main` (la acción [`windows.yml`](.github/workflows/windows.yml)). Como el
-programa no está firmado, Windows puede avisar al abrir el instalador: «Más información» → «Ejecutar de todas formas».
-
-**Desinstalar:** desde «Agregar o quitar programas» (o «Aplicaciones» en Windows 10 y 11). Borra solo Selenographia
-y después pregunta si se borran también tus archivos (`%LOCALAPPDATA%\selenographia`); por omisión se conservan.
-Nunca toca `%LOCALAPPDATA%\sculptor-astro-soft`, el idioma que comparten las apps de la suite. El zip portable se
-borra borrando la carpeta.
-
-**Armarlo desde Linux**, con MinGW-w64 y la pila de GTK2 para Windows 7 de
-[observatorium/windows](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows) (`apt install nsis`
-para el instalador):
-
-```sh
-cd observatorium
-sh windows/build-deps.sh                                # la pila, una sola vez
-sh windows/make-app.sh selenographia ../selenographia   # el zip: windows/build/i686/selenographia-win7-i686.zip
-sh ../selenographia/windows/make-installer.sh windows/build/i686/selenographia-win7-i686
-```
 
 ## Uso
 
