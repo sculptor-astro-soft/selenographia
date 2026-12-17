@@ -71,7 +71,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: observatorium/windows/build/i686/root
-          key: windows-deps-i686-${{ hashFiles('observatorium/windows/build-deps.sh', 'observatorium/windows/SHA256SUMS') }}
+          key: win7-i686-${{ hashFiles('observatorium/windows/build-deps.sh', 'observatorium/windows/SHA256SUMS') }}
 
       - name: Pila de GTK2 para Windows 7
         if: steps.deps.outputs.cache-hit != 'true'
@@ -84,9 +84,9 @@ jobs:
         run: |
           . "$RUNNER_TEMP/paso.sh"
           DIR=observatorium/windows/build/i686/$APP-win7-i686
-          paso sh app/windows/make-installer.sh "$DIR" "$PWD/$NAME-windows-instalador.exe"
-          cp "$DIR.zip" "$NAME-windows-portable.zip"
-          sha256sum "$NAME-windows-instalador.exe" "$NAME-windows-portable.zip" > SHA256SUMS.txt
+          paso sh app/windows/make-installer.sh "$DIR" "$PWD/$APP-win7-setup.exe"
+          cp "$DIR.zip" "$APP-win7-i686.zip"
+          sha256sum "$APP-win7-setup.exe" "$APP-win7-i686.zip" > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Guardar como artefactos
@@ -94,8 +94,8 @@ jobs:
         with:
           name: ${{ env.NAME }}-windows
           path: |
-            ${{ env.NAME }}-windows-instalador.exe
-            ${{ env.NAME }}-windows-portable.zip
+            ${{ env.APP }}-win7-setup.exe
+            ${{ env.APP }}-win7-i686.zip
             SHA256SUMS.txt
 
       - name: Publicar en la versión «windows»
@@ -109,13 +109,13 @@ jobs:
           $NAME $VERSION para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11; 32 bits, anda también en los de 64).
           Se arma sola con cada cambio en \`main\`: esta es la de \`$SHORT\`.
 
-          - **$NAME-windows-instalador.exe**: instala en «Archivos de programa\\Sculptor Observatorium\\$NAME», con el
+          - **$APP-win7-setup.exe**: instala en «Archivos de programa\\Sculptor Observatorium\\$NAME», con el
             acceso en el menú Inicio. Se desinstala desde «Agregar o quitar programas».
-          - **$NAME-windows-portable.zip**: sin instalar; se descomprime y se abre \`bin\\$APP.exe\`.
+          - **$APP-win7-i686.zip**: sin instalar; se descomprime y se abre \`bin\\$APP.exe\`.
 
           Windows puede avisar que el programa no está firmado: «Más información» → «Ejecutar de todas formas».
           EOF
           gh release delete windows --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
           gh release create windows --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "$NAME para Windows (última de main)" --notes-file notas.md \
-            "$NAME-windows-instalador.exe" "$NAME-windows-portable.zip" SHA256SUMS.txt
+            "$APP-win7-setup.exe" "$APP-win7-i686.zip" SHA256SUMS.txt

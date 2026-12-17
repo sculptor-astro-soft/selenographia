@@ -145,11 +145,11 @@ lo instalado.
 
 Windows 7 en adelante (7, 8, 8.1, 10 y 11). Es un programa de 32 bits: anda también en los Windows de 64.
 
-- **[Instalador](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/Selenographia-windows-instalador.exe)**:
+- **[Instalador](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/selenographia-win7-setup.exe)**:
   instala en `Archivos de programa\Sculptor Observatorium\Selenographia`, con el acceso en el menú Inicio (carpeta
   «Sculptor Observatorium») y, si se quiere, en el escritorio. El instalador sale en el idioma de Windows (español,
   inglés, francés o portugués).
-- **[Zip portable](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/Selenographia-windows-portable.zip)**:
+- **[Zip portable](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/selenographia-win7-i686.zip)**:
   sin instalar nada; se descomprime en cualquier lugar (también un pendrive) y se abre `bin\selenographia.exe`.
 
 Los dos salen de la [versión «windows»](https://github.com/sculptor-astro-soft/selenographia/releases/tag/windows),

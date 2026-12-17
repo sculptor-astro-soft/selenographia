@@ -5,8 +5,8 @@
 #   sh windows/make-installer.sh CARPETA [SALIDA.exe]
 #
 # CARPETA es la que deja `observatorium/windows/make-app.sh selenographia` (la del zip, sin comprimir: bin\,
-# lib\, etc\, share\). El instalador sale al lado, como Selenographia-<versión>-windows-instalador.exe, salvo que
-# se diga otro nombre. Necesita makensis (Debian/Ubuntu: apt install nsis).
+# lib\, etc\, share\). El instalador sale al lado, como selenographia-win7-setup.exe (el nombre que usan todas
+# las apps), salvo que se diga otro. Necesita makensis (Debian/Ubuntu: apt install nsis).
 #
 # Lo arma también la acción de GitHub (.github/workflows/windows.yml) con cada cambio en main.
 
@@ -27,7 +27,7 @@ command -v makensis >/dev/null || { echo "Falta makensis (Debian/Ubuntu: apt ins
 
 VERSION=$(sed -n 's/^#define SL_VERSION "\(.*\)"/\1/p' "$TOP/src/version.h")
 [ -n "$VERSION" ] || { echo "No encuentro la versión en src/version.h"; exit 1; }
-OUT=${2:-$(dirname "$SRC")/$NAME-$VERSION-windows-instalador.exe}
+OUT=${2:-$(dirname "$SRC")/$APP-win7-setup.exe}
 case $OUT in /*) ;; *) OUT=$(pwd)/$OUT ;; esac
 
 makensis -V2 -INPUTCHARSET UTF8 \

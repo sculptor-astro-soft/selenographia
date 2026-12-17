@@ -24,7 +24,8 @@ ManifestSupportedOS all
 !define SUITE    "Sculptor Observatorium"
 !define VENDOR   "Sculptor Astro Soft"
 !define WEB      "https://sculptor-astro.net/"
-!define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SculptorObservatorium-${APP}"
+; la misma clave que usan las otras apps (y el instalador de la suite): así no se duplican las entradas
+!define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${SUITE} ${NAME}"
 
 Name "${NAME}"
 OutFile "${OUTFILE}"
