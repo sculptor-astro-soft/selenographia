@@ -168,7 +168,7 @@ gmake install              # en /usr/local
 Makefile los busca ahí solo:
 
 ```sh
-pkgin install gtk2+ pkgconf gettext-tools gmake git
+pkgin install gtk2+ pkg-config gettext-tools gmake git
 git clone https://github.com/sculptor-astro-soft/selenographia.git
 cd selenographia
 gmake
