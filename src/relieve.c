@@ -228,11 +228,11 @@ static unsigned long r32(const unsigned char *p)
 }
 
 /* Copia a dir las zonas z???_*.slz de un zip (guardadas o comprimidas con deflate). Devuelve cuántas, −1 si el
- * archivo no es un zip. */
+ * archivo no es un zip, −2 si no se pudo abrir. */
 static int install_zip(const char *zip, const char *dir, int *bad)
 {
     FILE *f = fopen(zip, "rb");
-    if (!f) return -1;
+    if (!f) return -2;
     fseek(f, 0, SEEK_END);
     long size = ftell(f), tail = size < 66000 ? size : 66000;
     unsigned char *t = malloc((size_t)tail);
@@ -360,6 +360,10 @@ static void on_install(GtkButton *b, gpointer label)
     gtk_file_filter_add_pattern(ff, "*.zip");
     gtk_file_filter_add_pattern(ff, "*.ZIP");
     gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(fc), ff);
+    /* El paquete se baja con el navegador: se empieza por Descargas (o por la carpeta personal). */
+    const char *dl = g_get_user_special_dir(G_USER_DIRECTORY_DOWNLOAD);
+    gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(fc),
+                                        dl && g_file_test(dl, G_FILE_TEST_IS_DIR) ? dl : g_get_home_dir());
     if (gtk_dialog_run(GTK_DIALOG(fc)) == GTK_RESPONSE_ACCEPT) {
         char *zip = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(fc));
         gtk_widget_destroy(fc);
@@ -374,9 +378,13 @@ static void on_install(GtkButton *b, gpointer label)
         if (APP && APP->area) gtk_widget_queue_draw(APP->area);
         status_text(label);
         GtkWidget *m;
-        if (n < 0)
+        char *base = g_path_get_basename(zip);
+        if (n == -2)
             m = gtk_message_dialog_new(GTK_WINDOW(top), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
-                                       _("%s no es un archivo zip."), zip);
+                                       _("No se pudo abrir %s."), base);
+        else if (n < 0)
+            m = gtk_message_dialog_new(GTK_WINDOW(top), GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
+                                       _("%s no es un archivo zip."), base);
         else if (bad)
             m = gtk_message_dialog_new(GTK_WINDOW(top), GTK_DIALOG_MODAL, GTK_MESSAGE_WARNING, GTK_BUTTONS_CLOSE,
                                        _("Se instalaron %d zonas; %d estaban dañadas y se saltearon."), n, bad);
@@ -385,6 +393,7 @@ static void on_install(GtkButton *b, gpointer label)
                                        _("Se instalaron %d zonas."), n);
         gtk_dialog_run(GTK_DIALOG(m));
         gtk_widget_destroy(m);
+        g_free(base);
         g_free(zip);
     }
     if (fc) gtk_widget_destroy(fc);
