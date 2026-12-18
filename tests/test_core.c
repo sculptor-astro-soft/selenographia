@@ -391,6 +391,52 @@ static void test_relief(void)
     free(g);
 }
 
+/* Copernicus con el relieve real (data/moon/relief16.slz, 16 px/grado; se saltea si no está). Con el Sol a 10° sobre
+ * la cresta del borde Este, a la mañana, la sombra del borde cae sobre el fondo hacia el Oeste y tiene que medir lo
+ * que da la geometría con las alturas del mismo relieve: ΔH/tan(10°), más lo que agrega la curvatura. La
+ * profundidad (cresta menos fondo) tiene que estar cerca de los 3,8 km medidos por LOLA, aunque 16 px/grado
+ * (1,9 km) la achica un poco. */
+static void test_copernicus(void)
+{
+    const char *dirs[1] = { NULL };
+    Relief *r = relief_new("data/moon/relief16.slz", dirs, 0, 0);
+    if (!r) {
+        printf("(sin data/moon/relief16.slz: se saltea la prueba de Copernicus)\n");
+        return;
+    }
+    const double lat = 9.62, lon0 = -20.08, kmdeg = SL_MOON_RADIUS_KM * M_PI / 180 * cos(lat * M_PI / 180);
+    /* La cresta Este: lo más alto entre 30 y 70 km al Este del centro; el fondo: lo más bajo a menos de 25 km. */
+    double crest = -1e9, ccrest = 0, floor_h = 1e9;
+    for (double km = 30; km <= 70; km += 0.25) {
+        double h = relief_height(r, lon0 + km / kmdeg, lat, 0);
+        if (h > crest) crest = h, ccrest = km;
+    }
+    for (double km = -25; km <= 25; km += 0.25) floor_h = fmin(floor_h, relief_height(r, lon0 + km / kmdeg, lat, 0));
+    double depth = crest - floor_h;
+    CHECK(depth > 2600 && depth < 4300, "profundidad de Copernicus %.0f m (LOLA: unos 3800 m)", depth);
+    /* El Sol a 10° sobre el horizonte de la cresta, desde el Este. */
+    double clon = lon0 + ccrest / kmdeg, u[3], b[3];
+    sel(clon + 80, lat, u);
+    double tip = 0;
+    for (double km = 1; km < ccrest + 40; km += 0.25) {
+        double lo = clon - km / kmdeg;
+        sel(lo, lat, b);
+        if (relief_sunlit(r, b, relief_height(r, lo, lat, 0), u, 0) < 0.5) tip = km;
+        else if (km > 3) break;   /* la primera luz después de la sombra del borde */
+    }
+    /* Lo esperado: donde el rayo rasante desde la cresta toca el terreno, con la curvatura. */
+    double expect = 0;
+    for (double km = 1; km < ccrest + 40; km += 0.25) {
+        double ray = crest / 1000.0 - km * tan(10 * M_PI / 180) - km * km / (2 * SL_MOON_RADIUS_KM);
+        if (relief_height(r, clon - km / kmdeg, lat, 0) / 1000.0 >= ray) { expect = km; break; }
+    }
+    printf("Copernicus: cresta Este a %.1f km del centro, %.0f m sobre el fondo; con el Sol a 10° la sombra mide %.1f km "
+           "(la geometría: %.1f km)\n", ccrest, depth, tip, expect);
+    CHECK(expect > 0 && fabs(tip - expect) <= 2.5, "sombra del borde de Copernicus %.1f km, se esperaba %.1f ± 2.5", tip,
+          expect);
+    relief_free(r);
+}
+
 int main(void)
 {
     test_time();
@@ -400,6 +446,7 @@ int main(void)
     test_place();
     test_limb();
     test_relief();
+    test_copernicus();
     if (FS.n) test_obs();
     sl_features_free(&FS);
     printf("%d comprobaciones, %d fallas\n", checks, fails);
