@@ -2,6 +2,7 @@
  * Copyright (C) 2026 Sculptor Astro Soft. GPL v3 o posterior. */
 #include "moonmap.h"
 #include "../core/sltime.h"
+#include "../core/relief.h"
 #include "i18n.h"
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
@@ -168,6 +169,14 @@ static struct {
     int tried;
 } TEX;
 
+/* Relieve fino (core/relief.c): data/moon/relief16.slz (16 px/grado, siempre) y las zonas de 64 y 128 px/grado
+ * de la versión «relieve», en la carpeta del usuario o en la del programa. Sin relief16.slz, el relief.jpg de antes. */
+static Relief *RL;
+static unsigned RL_GEN;
+static RlZone RL_MISS[96];
+static int RL_NMISS;
+static char *RL_USER_DIR;
+
 static unsigned char *load_gray(const char *path, int *w, int *h)
 {
     GdkPixbuf *pb = gdk_pixbuf_new_from_file(path, NULL);
@@ -224,7 +233,30 @@ int moonmap_textures(const char *datadir)
         }
         free(e);
     }
+    snprintf(p, sizeof p, "%s/moon/relief16.slz", datadir);
+    RL_USER_DIR = g_build_filename(g_get_user_data_dir(), "selenographia", "relieve", NULL);
+    char *sys = g_build_filename(datadir, "moon", "relieve", NULL);
+    const char *dirs[3] = { g_getenv("SELENOGRAPHIA_RELIEVE"), RL_USER_DIR, sys };
+    RL = relief_new(p, dirs, 3, (size_t)96 << 20);   /* 96 MB de zonas: unas 28 de 128 px/grado */
+    g_free(sys);
     return TEX.alb != NULL;
+}
+
+int moonmap_relief(void) { return RL != NULL; }
+
+const char *moonmap_relief_dir(void) { return RL_USER_DIR; }
+
+int moonmap_relief_missing(RlZone *out, int max)
+{
+    int n = RL_NMISS < max ? RL_NMISS : max;
+    if (out) memcpy(out, RL_MISS, (size_t)n * sizeof *out);
+    return RL_NMISS;
+}
+
+void moonmap_relief_rescan(void)
+{
+    relief_rescan(RL);
+    RL_GEN++;
 }
 
 static inline double tex_albedo(double lon, double lat)
@@ -261,39 +293,37 @@ static inline void tex_slope(double lon, double lat, double *gx, double *gy)
     *gy = (TEX.gy[i00] * (1 - tx) + TEX.gy[i01] * tx) * (1 - ty) + (TEX.gy[i10] * (1 - tx) + TEX.gy[i11] * tx) * ty;
 }
 
-/* step > 1: un píxel de cada step×step (vista previa rápida mientras se acerca con la rueda). */
-static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o, int step)
+/* Lo que necesitan los hilos que pintan: todo de solo lectura salvo las filas de data, que no se pisan. */
+typedef struct {
+    int w, h, step, ax, bx, ay, by, stride, real, nd, level, nthreads;
+    const SlMoon *m;
+    const MapOpts *o;
+    unsigned char *data;
+    Dark *dk;
+    double u[3], sc, deg_px, relief, exag;
+} Shade;
+
+typedef struct {
+    const Shade *S;
+    int k;
+} ShadeJob;
+
+/* El Sol a menos de 25° (o algo detrás del horizonte, por los picos): ahí se buscan sombras proyectadas. */
+#define SHADOW_MU0 0.4226
+#define SHADOW_NIGHT -0.12
+
+static void shade_rows(const Shade *S, int k)
 {
-    double x0, y0, x1, y1;
-    moonmap_disk_to_screen(o, w, h, -1, -1, &x0, &y0);
-    moonmap_disk_to_screen(o, w, h, 1, 1, &x1, &y1);
-    int ax = (int)floor(fmax(0, fmin(x0, x1))), bx = (int)ceil(fmin(w, fmax(x0, x1)));
-    int ay = (int)floor(fmax(0, fmin(y0, y1))), by = (int)ceil(fmin(h, fmax(y0, y1)));
-    cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, w, h);
-    if (cairo_surface_status(s) != CAIRO_STATUS_SUCCESS) return s;
-    cairo_surface_flush(s);
-    unsigned char *data = cairo_image_surface_get_data(s);
-    int stride = cairo_image_surface_get_stride(s);
-    memset(data, 0, (size_t)stride * (size_t)h);
-    int real = TEX.alb != NULL && !o->schematic;
-    Dark *dk = NULL;
-    int nd = real ? 0 : dark_list(fs, &dk);
-    double u[3];
-    {
-        float sv[3];
-        sel_vec(m->sun_l, m->sun_b, sv);
-        u[0] = sv[0]; u[1] = sv[1]; u[2] = sv[2];
-    }
-    double sc = moonmap_scale(o, w, h);
-    /* Exageración del relieve: el mapa LOLA de 8 bits está muy suavizado (10 km por píxel). */
-    const double relief = TEX.gx ? 3.0 : 0;
-    if (step < 1) step = 1;
-    for (int y = ay; y < by; y += step) {
-        for (int x = ax; x < bx; x += step) {
+    const SlMoon *m = S->m;
+    const MapOpts *o = S->o;
+    const double *u = S->u;
+    const int step = S->step;
+    for (int y = S->ay + k * step; y < S->by; y += step * S->nthreads) {
+        for (int x = S->ax; x < S->bx; x += step) {
             double xi, eta;
-            moonmap_screen_to_disk(o, w, h, x + step * 0.5, y + step * 0.5, &xi, &eta);
+            moonmap_screen_to_disk(o, S->w, S->h, x + step * 0.5, y + step * 0.5, &xi, &eta);
             double rr = sqrt(xi * xi + eta * eta);
-            double alpha = step > 1 ? (rr < 1 ? 1 : 0) : fmax(0, fmin(1, (1.0 - rr) * sc + 0.5));   /* borde suavizado */
+            double alpha = step > 1 ? (rr < 1 ? 1 : 0) : fmax(0, fmin(1, (1.0 - rr) * S->sc + 0.5));   /* borde suavizado */
             if (alpha <= 0) continue;
             if (rr >= 0.999999) { xi *= 0.999999 / rr; eta *= 0.999999 / rr; }
             double r2 = xi * xi + eta * eta;
@@ -304,23 +334,48 @@ static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeat
             double b2 = m->rot[0][2] * xi + m->rot[1][2] * eta + m->rot[2][2] * z;
             double mu0g = b0 * u[0] + b1 * u[1] + b2 * u[2];
             double v;
-            if (real) {
+            if (S->real) {
                 double lon = atan2(b1, b0) * R2D, lat = asin(fmax(-1, fmin(1, b2))) * R2D;
-                double t = tex_albedo(lon, lat), mu0 = mu0g;
-                if (relief > 0 && mu0g > -0.25) {
+                double t = tex_albedo(lon, lat), mu0 = mu0g, sunf = 1;
+                double gx = 0, gy = 0;
+                int have = 0;
+                if (RL && mu0g > SHADOW_NIGHT) {
+                    relief_gradient(RL, lon, lat, S->level, S->deg_px, &gx, &gy);
+                    gx *= S->exag;
+                    gy *= S->exag;
+                    have = 1;
+                } else if (S->relief > 0 && mu0g > -0.25) {
+                    tex_slope(lon, lat, &gx, &gy);
+                    gx *= S->relief;
+                    gy *= S->relief;
+                    have = 1;
+                }
+                double c = sqrt(b0 * b0 + b1 * b1);
+                if (have && c > 1e-6) {
                     /* La normal inclinada por las pendientes: hacia el Este e = (−s1, s0, 0)/c,
                      * hacia el Norte n = (−s2·s0/c, −s2·s1/c, c). */
-                    double gx, gy, c = sqrt(b0 * b0 + b1 * b1);
-                    tex_slope(lon, lat, &gx, &gy);
-                    if (c > 1e-6) {
-                        double ex = -b1 / c, ey = b0 / c, nx = -b2 * b0 / c, ny = -b2 * b1 / c, nz = c;
-                        double kx = relief * gx, ky = relief * gy;
-                        double N0 = b0 - kx * ex - ky * nx, N1 = b1 - kx * ey - ky * ny, N2 = b2 - ky * nz;
-                        double nl = sqrt(N0 * N0 + N1 * N1 + N2 * N2);
-                        mu0 = (N0 * u[0] + N1 * u[1] + N2 * u[2]) / nl;
-                    }
+                    double ex = -b1 / c, ey = b0 / c, nx = -b2 * b0 / c, ny = -b2 * b1 / c, nz = c;
+                    double N0 = b0 - gx * ex - gy * nx, N1 = b1 - gx * ey - gy * ny, N2 = b2 - gy * nz;
+                    double nl = sqrt(N0 * N0 + N1 * N1 + N2 * N2);
+                    mu0 = (N0 * u[0] + N1 * u[1] + N2 * u[2]) / nl;
                 }
-                if (mu0g > 0) {
+                if (RL) {
+                    /* Sombras proyectadas: desde el punto, hacia el Sol, ¿algo lo tapa? Solo cerca del terminador. */
+                    if (mu0g > SHADOW_NIGHT && mu0g < SHADOW_MU0) {
+                        double bb[3] = { b0, b1, b2 };
+                        sunf = relief_sunlit(RL, bb, relief_height(RL, lon, lat, S->level), u, S->level);
+                    } else if (mu0g <= SHADOW_NIGHT) {
+                        sunf = 0;
+                    }
+                    double dark = t * 0.06;   /* luz cenicienta, y la rebotada en las sombras */
+                    double lit = dark;
+                    if (mu0 > 0 && sunf > 0) {
+                        double ls = 2.0 * mu0 / (mu0 + z + 0.02);
+                        lit = fmax(t * sqrt(fmin(ls, 2.2)) * 1.05, dark);
+                    }
+                    v = dark + (lit - dark) * sunf;
+                    if (v > 1) v = 1;
+                } else if (mu0g > 0) {
                     /* Lommel-Seeliger en lineal; la textura viene con gamma: t·LS^(≈1/2). Del lado de día,
                      * lo que el relieve deja en sombra conserva algo de luz rebotada. */
                     double m0 = fmax(mu0, 0.0), ls = 2.0 * m0 / (m0 + z + 0.02);
@@ -332,10 +387,11 @@ static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeat
                 }
             } else {
                 double dark = 0;
-                for (int k = 0; k < nd; k++) {
-                    double cc = b0 * dk[k].v[0] + b1 * dk[k].v[1] + b2 * dk[k].v[2];
-                    if (cc <= dk[k].c_out) continue;
-                    double t = cc >= dk[k].c_in ? 1 : (cc - dk[k].c_out) / (dk[k].c_in - dk[k].c_out);
+                for (int k2 = 0; k2 < S->nd; k2++) {
+                    const Dark *d = &S->dk[k2];
+                    double cc = b0 * d->v[0] + b1 * d->v[1] + b2 * d->v[2];
+                    if (cc <= d->c_out) continue;
+                    double t = cc >= d->c_in ? 1 : (cc - d->c_out) / (d->c_in - d->c_out);
                     t = t * t * (3 - 2 * t);
                     if (t > dark) dark = t;
                 }
@@ -351,20 +407,119 @@ static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeat
             Rgb c;
             if (o->night) c = (Rgb){ 0.42 * v + 0.03, 0.02 * v, 0.01 * v };   /* oscuro: no encandila */
             else if (o->print) c = (Rgb){ 0.15 + 0.8 * v, 0.15 + 0.79 * v, 0.15 + 0.76 * v };
-            else if (real) c = (Rgb){ 0.03 + 0.97 * v, 0.03 + 0.96 * v, 0.04 + 0.92 * v };
+            else if (S->real) c = (Rgb){ 0.03 + 0.97 * v, 0.03 + 0.96 * v, 0.04 + 0.92 * v };
             else c = (Rgb){ 0.06 + 0.92 * v, 0.07 + 0.89 * v, 0.09 + 0.82 * v };
             unsigned A = (unsigned)(alpha * 255 + 0.5);
             unsigned R = (unsigned)(fmin(1, c.r) * alpha * 255 + 0.5);
             unsigned G = (unsigned)(fmin(1, c.g) * alpha * 255 + 0.5);
             unsigned B = (unsigned)(fmin(1, c.b) * alpha * 255 + 0.5);
             uint32_t pix = (A << 24) | (R << 16) | (G << 8) | B;
-            for (int yy = y; yy < y + step && yy < by; yy++) {
-                uint32_t *row = (uint32_t *)(data + (size_t)yy * (size_t)stride);
-                for (int xx = x; xx < x + step && xx < bx; xx++) row[xx] = pix;
+            for (int yy = y; yy < y + step && yy < S->by; yy++) {
+                uint32_t *row = (uint32_t *)(S->data + (size_t)yy * (size_t)S->stride);
+                for (int xx = x; xx < x + step && xx < S->bx; xx++) row[xx] = pix;
             }
         }
     }
-    free(dk);
+}
+
+static gpointer shade_thread(gpointer p)
+{
+    ShadeJob *j = p;
+    shade_rows(j->S, j->k);
+    return NULL;
+}
+
+/* Las zonas de relieve que necesita la vista, cargadas antes de pintar (los hilos solo leen). */
+static int relief_for_view(int w, int h, const SlMoon *m, const MapOpts *o, int ax, int bx, int ay, int by, double sc)
+{
+    if (!RL) return 0;
+    int level = relief_level_for(R2D / sc);
+    relief_begin(RL);
+    RL_NMISS = 0;
+    if (level == 0) return 0;
+    double la0 = 90, la1 = -90, lo0 = 360, lo1 = -360;
+    int n = 0;
+    for (int j = 0; j <= 24; j++)
+        for (int i = 0; i <= 24; i++) {
+            double xi, eta, lon, lat;
+            moonmap_screen_to_disk(o, w, h, ax + (bx - ax) * i / 24.0, ay + (by - ay) * j / 24.0, &xi, &eta);
+            if (xi * xi + eta * eta >= 1 || !sl_disk_to_sel(m, xi, eta, &lon, &lat)) continue;
+            if (lon > 180) lon -= 360;
+            la0 = fmin(la0, lat);
+            la1 = fmax(la1, lat);
+            lo0 = fmin(lo0, lon);
+            lo1 = fmax(lo1, lon);
+            n++;
+        }
+    if (!n) return 0;
+    if (lo1 - lo0 > 200) lo0 = lo1 = 0;   /* toda la vuelta */
+    double c = fmax(cos(fmax(fabs(la0), fabs(la1)) * D2R), 0.1);
+    /* La vista al nivel pedido, con medio grado de margen; alrededor, hasta 4°, las de 64 para las sombras. */
+    RL_NMISS = relief_prepare(RL, level, la0 - 0.5, la1 + 0.5, lo0 - 0.5 / c, lo1 + 0.5 / c, RL_MISS,
+                              (int)(sizeof RL_MISS / sizeof RL_MISS[0]));
+    if (level > 1) {
+        RlZone more[64];
+        int k = relief_prepare(RL, 1, la0 - 4, la1 + 4, lo0 - 4 / c, lo1 + 4 / c, more, 64);
+        for (int i = 0; i < k && i < 64 && RL_NMISS < (int)(sizeof RL_MISS / sizeof RL_MISS[0]); i++)
+            RL_MISS[RL_NMISS++] = more[i];
+    }
+    return level;
+}
+
+/* step > 1: un píxel de cada step×step (vista previa rápida mientras se acerca con la rueda). */
+static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o, int step)
+{
+    double x0, y0, x1, y1;
+    moonmap_disk_to_screen(o, w, h, -1, -1, &x0, &y0);
+    moonmap_disk_to_screen(o, w, h, 1, 1, &x1, &y1);
+    Shade S = { 0 };
+    S.w = w;
+    S.h = h;
+    S.m = m;
+    S.o = o;
+    S.ax = (int)floor(fmax(0, fmin(x0, x1)));
+    S.bx = (int)ceil(fmin(w, fmax(x0, x1)));
+    S.ay = (int)floor(fmax(0, fmin(y0, y1)));
+    S.by = (int)ceil(fmin(h, fmax(y0, y1)));
+    cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, w, h);
+    if (cairo_surface_status(s) != CAIRO_STATUS_SUCCESS) return s;
+    cairo_surface_flush(s);
+    S.data = cairo_image_surface_get_data(s);
+    S.stride = cairo_image_surface_get_stride(s);
+    memset(S.data, 0, (size_t)S.stride * (size_t)h);
+    S.real = TEX.alb != NULL && !o->schematic;
+    S.nd = S.real ? 0 : dark_list(fs, &S.dk);
+    {
+        float sv[3];
+        sel_vec(m->sun_l, m->sun_b, sv);
+        S.u[0] = sv[0]; S.u[1] = sv[1]; S.u[2] = sv[2];
+    }
+    S.sc = moonmap_scale(o, w, h);
+    S.step = step < 1 ? 1 : step;
+    S.deg_px = R2D / S.sc;
+    /* Sin el relieve fino: el mapa LOLA de 8 bits, muy suavizado (10 km por píxel), con las pendientes ×3. */
+    S.relief = TEX.gx ? 3.0 : 0;
+    if (S.real && RL) {
+        S.level = relief_for_view(w, h, m, o, S.ax, S.bx, S.ay, S.by, S.sc);
+        /* El global de 16 px/grado (1,9 km) todavía suaviza: un poco de exageración; las zonas, al natural. */
+        S.exag = S.level == 0 ? 1.6 : 1.0;
+    }
+    int nt = (int)g_get_num_processors();
+    if (nt < 1) nt = 1;
+    if (nt > 8) nt = 8;
+    S.nthreads = nt;
+    ShadeJob jobs[8];
+    GThread *th[8] = { 0 };
+    for (int k = 0; k < nt; k++) {
+        jobs[k].S = &S;
+        jobs[k].k = k;
+        if (k > 0) th[k] = g_thread_new("sombras", shade_thread, &jobs[k]);
+    }
+    shade_rows(&S, 0);
+    for (int k = 1; k < nt; k++)
+        if (th[k]) g_thread_join(th[k]);
+        else shade_rows(&S, k);
+    free(S.dk);
     cairo_surface_mark_dirty(s);
     return s;
 }
@@ -734,14 +889,15 @@ void moonmap_draw(cairo_t *cr, int w, int h, const SlMoon *m, const SlFeatures *
     cairo_set_source_rgb(cr, bg.r, bg.g, bg.b);
     cairo_paint(cr);
 
-    double key[12] = { w, h, m->jd, m->l, m->P, o->zoom, o->pan_xi, o->pan_eta,
-                       o->south_up * 2 + o->mirror, o->night * 2 + o->print + 4 * o->schematic, m->sun_l, (double)(fs ? fs->n : 0) };
+    double key[13] = { w, h, m->jd, m->l, m->P, o->zoom, o->pan_xi, o->pan_eta,
+                       o->south_up * 2 + o->mirror, o->night * 2 + o->print + 4 * o->schematic, m->sun_l, (double)(fs ? fs->n : 0),
+                       (double)RL_GEN };
     if (o->shade) {
         cairo_surface_t *sh = NULL;
         double ox = 0, oy = 0;
         /* Igual salvo el desplazamiento (pan_xi, pan_eta, índices 6 y 7): al arrastrar se corre lo ya calculado. */
         int same_but_pan = cache && cache->shade && !memcmp(cache->key, key, 6 * sizeof(double)) &&
-                           !memcmp(cache->key + 8, key + 8, 4 * sizeof(double));
+                           !memcmp(cache->key + 8, key + 8, 5 * sizeof(double));
         if (cache && cache->shade && !memcmp(cache->key, key, sizeof key) && (cache->step == 1 || o->draft))
             sh = cache->shade;
         else if (o->draft == 1 && same_but_pan) {

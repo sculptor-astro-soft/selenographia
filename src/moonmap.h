@@ -19,6 +19,7 @@
 #include <cairo.h>
 #include "../core/moon.h"
 #include "../core/features.h"
+#include "../core/relief.h"
 
 typedef struct {
     int    south_up, mirror;
@@ -35,7 +36,7 @@ typedef struct {
 
 typedef struct {
     cairo_surface_t *shade;
-    double key[12];
+    double key[13];
     int step;
 } MapCache;
 
@@ -44,6 +45,13 @@ void   moonmap_opts_default(MapOpts *o);
 void   moonmap_fonts(const char *datadir);
 /* Carga data/moon/albedo.jpg (LROC) y relief.jpg (LOLA). Sin ellas el mapa es esquemático. 1 si hay albedo. */
 int    moonmap_textures(const char *datadir);
+
+/* Relieve fino: 1 si está el global de 16 px/grado. La carpeta del usuario para las zonas, las que faltaron en la
+ * última vista (las que convendría bajar) y, después de bajarlas o instalarlas, moonmap_relief_rescan(). */
+int    moonmap_relief(void);
+const char *moonmap_relief_dir(void);
+int    moonmap_relief_missing(RlZone *out, int max);
+void   moonmap_relief_rescan(void);
 
 void   moonmap_draw(cairo_t *cr, int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o,
                     MapCache *cache);

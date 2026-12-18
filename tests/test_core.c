@@ -7,12 +7,15 @@
 #include "../core/place.h"
 #include "../core/limb.h"
 #include "../core/obs.h"
+#include "../core/slz.h"
+#include "../core/relief.h"
 
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <zlib.h>
 #include "../core/sas_compat.h"
 
 static int fails, checks;
@@ -258,6 +261,136 @@ static void test_obs(void)
     sas_rmtree(dir);
 }
 
+/* Escribe un .slz como tools/zones.py (predictor O + N − NO y zlib), para las pruebas. */
+static int write_slz(const char *path, int ppd, int lat_min, int lon_min, int w, int h, const int16_t *v)
+{
+    size_t n = (size_t)w * h;
+    unsigned char *res = malloc(n * 2);
+    uLongf zl = compressBound((uLong)(n * 2));
+    unsigned char *z = malloc(zl);
+    int hmin = 32767, hmax = -32768;
+    for (int j = 0; j < h; j++)
+        for (int i = 0; i < w; i++) {
+            int o = i ? v[(size_t)j * w + i - 1] : 0, nn = j ? v[(size_t)(j - 1) * w + i] : 0;
+            int no = i && j ? v[(size_t)(j - 1) * w + i - 1] : 0, x = v[(size_t)j * w + i];
+            unsigned r = (unsigned)(x - (o + nn - no)) & 0xFFFF;
+            res[2 * ((size_t)j * w + i)] = r & 0xFF;
+            res[2 * ((size_t)j * w + i) + 1] = r >> 8;
+            if (x < hmin) hmin = x;
+            if (x > hmax) hmax = x;
+        }
+    compress2(z, &zl, res, (uLong)(n * 2), 6);
+    unsigned char hd[32] = { 'S', 'L', 'Z', '1' };
+    int f[8] = { ppd, lat_min, lon_min, w, h, hmin, hmax, 1 };
+    for (int k = 0; k < 8; k++) { hd[4 + 2 * k] = f[k] & 0xFF; hd[5 + 2 * k] = (f[k] >> 8) & 0xFF; }
+    for (int k = 0; k < 4; k++) hd[20 + k] = (zl >> (8 * k)) & 0xFF;
+    FILE *fp = fopen(path, "wb");
+    int ok = fp && fwrite(hd, 1, 32, fp) == 32 && fwrite(z, 1, zl, fp) == zl;
+    if (fp) fclose(fp);
+    free(res);
+    free(z);
+    return ok;
+}
+
+static void sel(double lon, double lat, double v[3])
+{
+    v[0] = cos(lat * M_PI / 180) * cos(lon * M_PI / 180);
+    v[1] = cos(lat * M_PI / 180) * sin(lon * M_PI / 180);
+    v[2] = sin(lat * M_PI / 180);
+}
+
+/* Relieve sintético: un llano con un cono de 3 km en (0.03125°, 0.03125°), el centro de un píxel de 16 px/grado,
+ * y una zona de 64 px/grado con una rampa. Con el Sol a 5° desde el Este, la sombra del cono llega a ~39,5 km
+ * hacia el Oeste: L·tan(5° − L/R) + L²/2R = 3 km (sin la curvatura serían 34,3). */
+static void test_relief(void)
+{
+    const int W = 5760, H = 2880;
+    int16_t *g = calloc((size_t)W * H, sizeof *g);
+    const double pk = 0.5 / 16, Hm = 3000, rad_km = 8;
+    for (int j = H / 2 - 12; j < H / 2 + 12; j++)
+        for (int i = -12; i < 12; i++) {
+            double lon = (i + 0.5) / 16, lat = 90 - (j + 0.5) / 16;
+            double d = hypot(lon - pk, lat - pk) * M_PI / 180 * SL_MOON_RADIUS_KM;
+            if (d < rad_km) g[(size_t)j * W + (i + W) % W] = (int16_t)lrint(Hm * (1 - d / rad_km));
+        }
+    char dir[256], gp[300], zp[320];
+    snprintf(dir, sizeof dir, "/tmp/sl_relief_%d", (int)getpid());
+    mkdir(dir, 0755);
+    snprintf(gp, sizeof gp, "%s/relief16.slz", dir);
+    CHECK(write_slz(gp, 16, -90, 0, W, H, g), "escribir el global");
+    /* Zona de 64 px/grado de 0° a 10°N, 20° a 30°E: rampa de 1 m por columna. */
+    int16_t *zv = malloc(640 * 640 * sizeof *zv);
+    for (int j = 0; j < 640; j++)
+        for (int i = 0; i < 640; i++) zv[j * 640 + i] = (int16_t)(i - 300);
+    snprintf(zp, sizeof zp, "%s/z064_N00_020.slz", dir);
+    CHECK(write_slz(zp, 64, 0, 20, 640, 640, zv), "escribir la zona");
+
+    SlzGrid sg;
+    char err[200];
+    CHECK(slz_read(zp, &sg, err, sizeof err) == 0, "leer la zona: %s", err);
+    CHECK(sg.ppd == 64 && sg.w == 640 && sg.lat_min == 0 && sg.lon_min == 20 && sg.hmin == -300 && sg.hmax == 339,
+          "cabecera %d %d %d %d %d %d", sg.ppd, sg.w, sg.lat_min, sg.lon_min, sg.hmin, sg.hmax);
+    int same = 1;
+    for (int k = 0; k < 640 * 640; k++) same &= sg.v[k] == zv[k];
+    CHECK(same, "la zona se lee igual que se escribió");
+    slz_free(&sg);
+
+    const char *dirs[1] = { dir };
+    Relief *r = relief_new(gp, dirs, 1, 8 << 20);
+    CHECK(r != NULL, "relief_new");
+    if (!r) return;
+    NEAR(relief_height(r, pk, pk, 2), Hm, 1);
+    NEAR(relief_height(r, 40, 40, 2), 0, 1e-9);
+    CHECK(relief_level_for(1.0 / 8) == 0 && relief_level_for(1.0 / 40) == 1 && relief_level_for(1.0 / 200) == 2,
+          "niveles por acercamiento");
+    char nm[40];
+    relief_zone_name((RlZone){ 2, -20, 340 }, nm, sizeof nm);
+    CHECK(!strcmp(nm, "z128_S20_340.slz"), "nombre %s", nm);
+    CHECK(relief_zone_exists((RlZone){ 1, 0, 350 }) && !relief_zone_exists((RlZone){ 1, 0, 180 }), "zonas que existen");
+
+    /* La zona aparece al prepararla; a 128 no está y se usa la de 64. Faltan las otras tres de 20°–40°E. */
+    relief_begin(r);
+    RlZone miss[8];
+    int nm2 = relief_prepare(r, 1, 1, 15, 21, 35, miss, 8);
+    CHECK(nm2 == 3, "faltan %d zonas (se esperaban 3)", nm2);
+    CHECK(relief_level_at(r, 25.0, 5.0, 2) == 1, "nivel en la zona: %d", relief_level_at(r, 25, 5, 2));
+    NEAR(relief_height(r, 20 + (100 + 0.5) / 64, 5, 2), 100 - 300, 1e-6);
+    double ge, gn;
+    relief_gradient(r, 25, 5, 1, 0, &ge, &gn);
+    NEAR(ge, 1.0 / (SL_MOON_RADIUS_KM * 1000 * M_PI / 180 / 64 * cos(5 * M_PI / 180)), 1e-4);
+    NEAR(gn, 0, 1e-9);
+
+    /* Sombra del cono con el Sol a 5° sobre el horizonte del pico, desde el Este. */
+    double u[3], b[3];
+    sel(pk + 85, pk, u);
+    double tip = 0;
+    for (double km = 2; km <= 70; km += 0.5) {
+        double lon = pk - km / (SL_MOON_RADIUS_KM * M_PI / 180);
+        sel(lon, pk, b);
+        double f = relief_sunlit(r, b, relief_height(r, lon, pk, 0), u, 0);
+        if (f < 0.5) tip = km;
+    }
+    NEAR(tip, 39.5, 1.5);
+    sel(pk + 20.0 / (SL_MOON_RADIUS_KM * M_PI / 180), pk, b);
+    NEAR(relief_sunlit(r, b, 0, u, 0), 1, 0);   /* del lado del Sol, nada lo tapa */
+    sel(pk - 20.0 / (SL_MOON_RADIUS_KM * M_PI / 180), pk + 0.5, b);
+    NEAR(relief_sunlit(r, b, 0, u, 0), 1, 0);   /* al costado de la sombra */
+    /* La cima sigue al Sol aunque el llano ya esté de noche (Sol 1° bajo el horizonte del pico): 3 km alcanzan. */
+    sel(pk - 89 - 1, pk, u);
+    sel(pk + 1, pk, b);
+    NEAR(relief_sunlit(r, b, 0, u, 0), 0, 0);
+    sel(pk, pk, b);
+    sel(pk - 91, pk, u);
+    CHECK(relief_sunlit(r, b, Hm, u, 0) > 0.99, "la cima iluminada detrás del terminador: %g",
+          relief_sunlit(r, b, Hm, u, 0));
+    relief_free(r);
+    remove(zp);
+    remove(gp);
+    rmdir(dir);
+    free(zv);
+    free(g);
+}
+
 int main(void)
 {
     test_time();
@@ -266,6 +399,7 @@ int main(void)
     test_features();
     test_place();
     test_limb();
+    test_relief();
     if (FS.n) test_obs();
     sl_features_free(&FS);
     printf("%d comprobaciones, %d fallas\n", checks, fails);

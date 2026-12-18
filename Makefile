@@ -16,7 +16,7 @@ CFLAGS    ?= -O2 -g
 CFLAGS    += -std=gnu99 -Wall -Wextra -Wno-unused-parameter
 # Archivos de más de 2 GB también en sistemas de 32 bits.
 CPPFLAGS  += -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE
-LDLIBS    += -lm
+LDLIBS    += -lz -lm
 # FreeBSD y los otros BSD: gettext está en los paquetes (LOCALBASE), no en el sistema
 include tools/sas-bsd.mk
 CFLAGS    += $(SAS_CPPFLAGS)
@@ -45,7 +45,8 @@ APP  = selenographia
 # core/: sin GTK. header, image, fits, bmp, load, stats y stretch vienen de Photometria;
 # json de Uranographia; limb de Heliographia; sltime, moon, features, place y obs son propios.
 CORE = core/header.o core/image.o core/fits.o core/bmp.o core/load.o core/stats.o core/stretch.o \
-       core/json.o core/limb.o core/sltime.o core/moon.o core/features.o core/place.o core/obs.o
+       core/json.o core/limb.o core/sltime.o core/moon.o core/features.o core/place.o core/obs.o \
+       core/slz.o core/relief.o
 CORE += core/sas_compat.o
 
 SRC  = src/moonmap.o src/imgload.o src/session.o src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/about.o src/sculptor_icons.o src/sl_icons.o src/i18n.o src/app.o
