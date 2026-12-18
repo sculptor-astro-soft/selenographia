@@ -82,6 +82,7 @@ void settings_load(Settings *s)
         s->terminator = geti(k, "map", "terminator", s->terminator);
         s->libration = geti(k, "map", "libration", s->libration);
     s->realistic = geti(k, "map", "realistic", s->realistic);
+    s->relief_net = geti(k, "map", "relief_download", s->relief_net);
         s->tonight_min_km = getd(k, "map", "tonight_min_km", s->tonight_min_km);
         s->tonight_max_alt = getd(k, "map", "tonight_max_alt", s->tonight_max_alt);
     }
@@ -113,6 +114,7 @@ void settings_save(const Settings *s)
     g_key_file_set_integer(k, "map", "terminator", s->terminator);
     g_key_file_set_integer(k, "map", "libration", s->libration);
     g_key_file_set_integer(k, "map", "realistic", s->realistic);
+    g_key_file_set_integer(k, "map", "relief_download", s->relief_net);
     g_key_file_set_double(k, "map", "tonight_min_km", s->tonight_min_km);
     g_key_file_set_double(k, "map", "tonight_max_alt", s->tonight_max_alt);
     gsize len;

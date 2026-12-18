@@ -599,12 +599,20 @@ static void clear_ties(App *a)
 
 /* ---------- vista de la imagen ---------- */
 
+/* Lado a lado: la imagen a la izquierda y la Luna calculada a la derecha, con la misma vista. */
+static int split_view(App *a)
+{
+    SlImage *im = cur_image(a);
+    return a->compare == 2 && a->img && im && im->place.ok;
+}
+
 static PmView img_view(App *a, int W, int H)
 {
     PmView v = { 0 };
     v.flip_y = 1;
     v.night = a->st.night;
     if (!a->img) { v.zoom = 1; return v; }
+    if (split_view(a)) W /= 2;   /* lado a lado: la imagen ocupa la mitad izquierda */
     if (a->ifit) {
         a->iz = fmin((double)W / a->img->w, (double)H / a->img->h);
         a->ix0 = (a->img->w - W / a->iz) / 2;
@@ -666,6 +674,63 @@ static void img_circle(App *a, cairo_t *cr, const PmView *v, const SlImage *im, 
 
 typedef struct { double x0, y0, x1, y1; } Box;
 
+typedef struct {
+    App *a;
+    PmView v;
+    const SlPlace *pl;
+} FieldGeom;
+
+static void field_to_disk(void *ud, double x, double y, double *xi, double *eta)
+{
+    FieldGeom *g = ud;
+    double ix, iy;
+    screen_to_mem(g->a, &g->v, x, y, &ix, &iy);
+    sl_place_img_to_disk(g->pl, ix, iy, xi, eta);
+}
+
+/* La Luna calculada para la hora de la imagen, con la misma geometría: encima (con su opacidad) o en la mitad
+ * derecha. Se guarda mientras no cambie la vista; al arrastrar se muestra la anterior. */
+static void draw_compare(App *a, cairo_t *cr, const PmView *v, const SlImage *im, int W, int H)
+{
+    SlMoon m;
+    sl_obs_moon(a->obs, im, &m);
+    int split = a->compare == 2, fw = split ? W / 2 : W;
+    double key[12] = { a->cur, v->zoom, v->x0, v->y0, fw, H, a->compare, a->st.night, m.jd,
+                       moonmap_relief_gen(), !a->st.realistic, im->place.a + im->place.b * 7 + im->place.tx * 13 };
+    if (!a->cmp_surf || (memcmp(key, a->cmp_key, sizeof key) && !a->dragging)) {
+        if (a->cmp_surf) cairo_surface_destroy(a->cmp_surf);
+        MapOpts o = a->mo;
+        o.night = a->st.night;
+        o.schematic = !a->st.realistic;
+        o.print = 0;
+        FieldGeom g = { a, *v, &im->place };
+        a->cmp_surf = moonmap_render_field(fw, H, &m, &a->fs, &o, sl_place_radius_px(&im->place) * v->zoom,
+                                           field_to_disk, &g);
+        memcpy(a->cmp_key, key, sizeof key);
+        relieve_after_draw(a);
+    }
+    cairo_save(cr);
+    if (split) {
+        int night = a->st.night;
+        cairo_rectangle(cr, fw, 0, W - fw, H);
+        cairo_clip(cr);
+        cairo_set_source_rgb(cr, night ? 0.04 : 0.12, night ? 0 : 0.12, night ? 0 : 0.13);
+        cairo_paint(cr);
+        cairo_set_source_surface(cr, a->cmp_surf, fw, 0);
+        cairo_paint(cr);
+        cairo_reset_clip(cr);
+        cairo_set_source_rgba(cr, night ? 0.6 : 0.75, night ? 0 : 0.75, night ? 0 : 0.75, 0.8);
+        cairo_set_line_width(cr, 1);
+        cairo_move_to(cr, fw + 0.5, 0);
+        cairo_line_to(cr, fw + 0.5, H);
+        cairo_stroke(cr);
+    } else {
+        cairo_set_source_surface(cr, a->cmp_surf, 0, 0);
+        cairo_paint_with_alpha(cr, a->compare_alpha);
+    }
+    cairo_restore(cr);
+}
+
 static void draw_image(App *a, cairo_t *cr, int W, int H)
 {
     int night = a->st.night;
@@ -689,6 +754,7 @@ static void draw_image(App *a, cairo_t *cr, int W, int H)
     gdk_cairo_set_source_pixbuf(cr, pb, 0, 0);
     cairo_paint(cr);
     g_object_unref(pb);
+    if (a->compare && im->place.ok) draw_compare(a, cr, &v, im, W, H);
 
     double gr = night ? 1.0 : 0.85, gg = night ? 0.25 : 0.69, gb = night ? 0.1 : 0.33;
     /* Limbo ajustado. */
@@ -863,6 +929,7 @@ static gboolean on_expose(GtkWidget *w, GdkEventExpose *e, App *a)
         a->mo.schematic = !a->st.realistic;
         a->mo.cartouche = !a->full;
         moonmap_draw(cr, W, H, &a->moon, &a->fs, &a->mo, &a->mcache);
+        if (!a->mo.draft && a->mo.shade && !a->mo.schematic) relieve_after_draw(a);
     }
     cairo_destroy(cr);
     return TRUE;
@@ -1205,6 +1272,24 @@ static void on_list_pick(GtkTreeSelection *s, App *a)
     select_feature(a, k, 1);
 }
 
+static void on_compare(GtkComboBox *c, App *a)
+{
+    a->compare = gtk_combo_box_get_active(c);
+    if (a->compare < 0) a->compare = 0;
+    gtk_widget_set_sensitive(a->cmp_scale, a->compare == 1);
+    if (a->compare && a->view != VIEW_IMAGE) set_view(a, VIEW_IMAGE);
+    a->ifit = 1;   /* al partir o juntar la vista, la imagen vuelve a entrar entera */
+    if (cur_image(a) && !cur_image(a)->place.ok && a->compare)
+        gtk_statusbar_push(GTK_STATUSBAR(a->statusbar), 1, _("Para comparar, primero ubicá la imagen sobre la Luna (L o M)"));
+    gtk_widget_queue_draw(a->area);
+}
+
+static void on_compare_alpha(GtkRange *r, App *a)
+{
+    a->compare_alpha = gtk_range_get_value(r);
+    gtk_widget_queue_draw(a->area);
+}
+
 static void on_preset(GtkComboBox *c, App *a)
 {
     a->preset = gtk_combo_box_get_active(c);
@@ -1222,6 +1307,7 @@ static void act_instruments(GtkAction *x, App *a) { (void)x; sl_instruments_dial
 static void act_obs(GtkAction *x, App *a) { (void)x; sl_obs_dialog(a); }
 static void act_note(GtkAction *x, App *a) { (void)x; sl_note_dialog(a); }
 static void act_prefs(GtkAction *x, App *a) { (void)x; sl_prefs_dialog(a); }
+static void act_relief(GtkAction *x, App *a) { (void)x; relieve_dialog(a); }
 static void act_keys(GtkAction *x, App *a) { (void)x; sl_keys_dialog(a); }
 static void act_about(GtkAction *x, App *a) { (void)x; sl_about_dialog(a); }
 static void act_now(GtkAction *x, App *a) { (void)x; set_map_jd(a, sl_jd_now()); }
@@ -1387,6 +1473,7 @@ static const GtkActionEntry ACTIONS[] = {
     { "ZoomFit", GTK_STOCK_ZOOM_FIT, N_("_Todo"), NULL, NULL, G_CALLBACK(act_zoom_fit) },
     { "Full", GTK_STOCK_FULLSCREEN, N_("_Pantalla completa"), "F11", N_("P o F11; Esc para salir"), G_CALLBACK(act_full) },
     { "Prefs", NULL, N_("_Preferencias…"), NULL, N_("Orientación, observador, sitio, idioma"), G_CALLBACK(act_prefs) },
+    { "Relief", NULL, N_("_Relieve fino…"), NULL, N_("Las zonas de relieve de 64 y 128 px/grado: bajarlas o instalar un paquete"), G_CALLBACK(act_relief) },
     { "Keys", NULL, N_("_Teclas"), "F1", NULL, G_CALLBACK(act_keys) },
     { "About", NULL, N_("_Acerca de Selenographia"), NULL, NULL, G_CALLBACK(act_about) },
 };
@@ -1422,7 +1509,7 @@ static const char *UI =
     "<menu action='ViewMenu'><menuitem action='ViewMap'/><menuitem action='ViewImage'/><separator/>"
     "<menuitem action='ZoomIn'/><menuitem action='ZoomOut'/><menuitem action='ZoomFit'/><separator/>"
     "<menuitem action='Night'/><menuitem action='Full'/></menu>"
-    "<menu action='EditMenu'><menuitem action='Prefs'/></menu>"
+    "<menu action='EditMenu'><menuitem action='Prefs'/><menuitem action='Relief'/></menu>"
     "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='About'/></menu>"
     "</menubar>"
     "<toolbar name='Tools'><toolitem action='New'/><toolitem action='Import'/><separator/>"
@@ -1463,6 +1550,9 @@ static gboolean on_key(GtkWidget *w, GdkEventKey *e, App *a)
     case GDK_m: case GDK_M: act_mark(NULL, a); return TRUE;
     case GDK_c: case GDK_C: act_seal(NULL, a); return TRUE;
     case GDK_a: case GDK_A: sl_note_dialog(a); return TRUE;
+    case GDK_x: case GDK_X:
+        if (a->view == VIEW_IMAGE) gtk_combo_box_set_active(GTK_COMBO_BOX(a->cmp_combo), (a->compare + 1) % 3);
+        return TRUE;
     case GDK_slash: gtk_widget_grab_focus(a->search_entry); if (a->view != VIEW_MAP) set_view(a, VIEW_MAP); return TRUE;
     case GDK_Tab: case GDK_ISO_Left_Tab:
         if (a->obs && a->obs->nimages) {
@@ -1769,6 +1859,24 @@ static void build(App *a)
     gtk_box_pack_start(GTK_BOX(mb), list_view(a->ties, 120, NULL, a), TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(mb), action_button(a, "ClearTies"), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(a->img_box), frame_box(_("Formaciones marcadas"), mb), TRUE, TRUE, 0);
+    GtkWidget *cb = gtk_vbox_new(FALSE, 3);
+    a->cmp_combo = gtk_combo_box_new_text();
+    const char *cm[] = { N_("No"), N_("Encima"), N_("Lado a lado") };
+    for (int i = 0; i < 3; i++) gtk_combo_box_append_text(GTK_COMBO_BOX(a->cmp_combo), _(cm[i]));
+    gtk_combo_box_set_active(GTK_COMBO_BOX(a->cmp_combo), 0);
+    gtk_widget_set_can_focus(a->cmp_combo, FALSE);
+    gtk_widget_set_tooltip_text(a->cmp_combo, _("La Luna a la hora de la imagen, con su relieve y sus sombras, "
+                                                "para reconocer cráteres chicos (X)"));
+    g_signal_connect(a->cmp_combo, "changed", G_CALLBACK(on_compare), a);
+    gtk_box_pack_start(GTK_BOX(cb), a->cmp_combo, FALSE, FALSE, 0);
+    a->cmp_scale = gtk_hscale_new_with_range(0, 1, 0.05);
+    gtk_scale_set_draw_value(GTK_SCALE(a->cmp_scale), FALSE);
+    gtk_range_set_value(GTK_RANGE(a->cmp_scale), a->compare_alpha);
+    gtk_widget_set_can_focus(a->cmp_scale, FALSE);
+    gtk_widget_set_sensitive(a->cmp_scale, FALSE);
+    g_signal_connect(a->cmp_scale, "value-changed", G_CALLBACK(on_compare_alpha), a);
+    gtk_box_pack_start(GTK_BOX(cb), a->cmp_scale, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(a->img_box), frame_box(_("Comparar con la Luna calculada"), cb), FALSE, FALSE, 0);
     a->preset_combo = gtk_combo_box_new_text();
     const char *pr[] = { N_("Luna (0.1–99.99 %)"), N_("Planetaria (1–99.9 %)"), N_("Mínimo–máximo"), N_("Brillante (0.5–99.95 %)") };
     for (int i = 0; i < 4; i++) gtk_combo_box_append_text(GTK_COMBO_BOX(a->preset_combo), _(pr[i]));
@@ -1805,6 +1913,7 @@ int main(int argc, char **argv)
     App *a = g_new0(App, 1);
     a->cur = -1;
     a->selected = -1;
+    a->compare_alpha = 0.5;
     settings_load(&a->st);
     moonmap_opts_default(&a->mo);
     a->mo.south_up = a->st.south_up;

@@ -295,9 +295,11 @@ static inline void tex_slope(double lon, double lat, double *gx, double *gy)
 
 /* Lo que necesitan los hilos que pintan: todo de solo lectura salvo las filas de data, que no se pisan. */
 typedef struct {
-    int w, h, step, ax, bx, ay, by, stride, real, nd, level, nthreads;
+    int w, h, step, ax, bx, ay, by, stride, real, nd, level, nthreads, field;
     const SlMoon *m;
     const MapOpts *o;
+    SlToDisk to_disk;      /* píxel de salida → punto del disco (ξ, η) */
+    void *ud;
     unsigned char *data;
     Dark *dk;
     double u[3], sc, deg_px, relief, exag;
@@ -321,7 +323,7 @@ static void shade_rows(const Shade *S, int k)
     for (int y = S->ay + k * step; y < S->by; y += step * S->nthreads) {
         for (int x = S->ax; x < S->bx; x += step) {
             double xi, eta;
-            moonmap_screen_to_disk(o, S->w, S->h, x + step * 0.5, y + step * 0.5, &xi, &eta);
+            S->to_disk(S->ud, x + step * 0.5, y + step * 0.5, &xi, &eta);
             double rr = sqrt(xi * xi + eta * eta);
             double alpha = step > 1 ? (rr < 1 ? 1 : 0) : fmax(0, fmin(1, (1.0 - rr) * S->sc + 0.5));   /* borde suavizado */
             if (alpha <= 0) continue;
@@ -429,8 +431,19 @@ static gpointer shade_thread(gpointer p)
     return NULL;
 }
 
+typedef struct {
+    const MapOpts *o;
+    int w, h;
+} MapGeom;
+
+static void map_to_disk(void *ud, double x, double y, double *xi, double *eta)
+{
+    const MapGeom *g = ud;
+    moonmap_screen_to_disk(g->o, g->w, g->h, x, y, xi, eta);
+}
+
 /* Las zonas de relieve que necesita la vista, cargadas antes de pintar (los hilos solo leen). */
-static int relief_for_view(int w, int h, const SlMoon *m, const MapOpts *o, int ax, int bx, int ay, int by, double sc)
+static int relief_for_view(SlToDisk to_disk, void *ud, const SlMoon *m, int ax, int bx, int ay, int by, double sc)
 {
     if (!RL) return 0;
     int level = relief_level_for(R2D / sc);
@@ -442,7 +455,7 @@ static int relief_for_view(int w, int h, const SlMoon *m, const MapOpts *o, int 
     for (int j = 0; j <= 24; j++)
         for (int i = 0; i <= 24; i++) {
             double xi, eta, lon, lat;
-            moonmap_screen_to_disk(o, w, h, ax + (bx - ax) * i / 24.0, ay + (by - ay) * j / 24.0, &xi, &eta);
+            to_disk(ud, ax + (bx - ax) * i / 24.0, ay + (by - ay) * j / 24.0, &xi, &eta);
             if (xi * xi + eta * eta >= 1 || !sl_disk_to_sel(m, xi, eta, &lon, &lat)) continue;
             if (lon > 180) lon -= 360;
             la0 = fmin(la0, lat);
@@ -466,21 +479,23 @@ static int relief_for_view(int w, int h, const SlMoon *m, const MapOpts *o, int 
     return level;
 }
 
-/* step > 1: un píxel de cada step×step (vista previa rápida mientras se acerca con la rueda). */
-static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o, int step)
+/* Pinta el sombreado en una superficie nueva de w×h. Los píxeles de [ax,bx)×[ay,by) se pasan al disco con to_disk;
+ * sc: píxeles por radio lunar (el borde suavizado y el nivel de relieve). step > 1: un píxel de cada step×step
+ * (vista previa rápida mientras se acerca con la rueda). */
+static cairo_surface_t *shade_surface(int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o, int step,
+                                      SlToDisk to_disk, void *ud, int ax, int bx, int ay, int by, double sc)
 {
-    double x0, y0, x1, y1;
-    moonmap_disk_to_screen(o, w, h, -1, -1, &x0, &y0);
-    moonmap_disk_to_screen(o, w, h, 1, 1, &x1, &y1);
     Shade S = { 0 };
     S.w = w;
     S.h = h;
     S.m = m;
     S.o = o;
-    S.ax = (int)floor(fmax(0, fmin(x0, x1)));
-    S.bx = (int)ceil(fmin(w, fmax(x0, x1)));
-    S.ay = (int)floor(fmax(0, fmin(y0, y1)));
-    S.by = (int)ceil(fmin(h, fmax(y0, y1)));
+    S.to_disk = to_disk;
+    S.ud = ud;
+    S.ax = ax;
+    S.bx = bx;
+    S.ay = ay;
+    S.by = by;
     cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, w, h);
     if (cairo_surface_status(s) != CAIRO_STATUS_SUCCESS) return s;
     cairo_surface_flush(s);
@@ -494,13 +509,13 @@ static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeat
         sel_vec(m->sun_l, m->sun_b, sv);
         S.u[0] = sv[0]; S.u[1] = sv[1]; S.u[2] = sv[2];
     }
-    S.sc = moonmap_scale(o, w, h);
+    S.sc = sc;
     S.step = step < 1 ? 1 : step;
     S.deg_px = R2D / S.sc;
     /* Sin el relieve fino: el mapa LOLA de 8 bits, muy suavizado (10 km por píxel), con las pendientes ×3. */
     S.relief = TEX.gx ? 3.0 : 0;
     if (S.real && RL) {
-        S.level = relief_for_view(w, h, m, o, S.ax, S.bx, S.ay, S.by, S.sc);
+        S.level = relief_for_view(to_disk, ud, m, S.ax, S.bx, S.ay, S.by, S.sc);
         /* El global de 16 px/grado (1,9 km) todavía suaviza: un poco de exageración; las zonas, al natural. */
         S.exag = S.level == 0 ? 1.6 : 1.0;
     }
@@ -523,6 +538,25 @@ static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeat
     cairo_surface_mark_dirty(s);
     return s;
 }
+
+static cairo_surface_t *render_shade(int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o, int step)
+{
+    double x0, y0, x1, y1;
+    moonmap_disk_to_screen(o, w, h, -1, -1, &x0, &y0);
+    moonmap_disk_to_screen(o, w, h, 1, 1, &x1, &y1);
+    MapGeom g = { o, w, h };
+    return shade_surface(w, h, m, fs, o, step, map_to_disk, &g, (int)floor(fmax(0, fmin(x0, x1))),
+                         (int)ceil(fmin(w, fmax(x0, x1))), (int)floor(fmax(0, fmin(y0, y1))),
+                         (int)ceil(fmin(h, fmax(y0, y1))), moonmap_scale(o, w, h));
+}
+
+cairo_surface_t *moonmap_render_field(int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o,
+                                      double px_per_radius, SlToDisk to_disk, void *ud)
+{
+    return shade_surface(w, h, m, fs, o, 1, to_disk, ud, 0, w, 0, h, px_per_radius);
+}
+
+unsigned moonmap_relief_gen(void) { return RL_GEN; }
 
 void moonmap_cache_free(MapCache *c)
 {

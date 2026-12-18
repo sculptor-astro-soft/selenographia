@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Selenographia\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/selenographia/issues\n"
-"POT-Creation-Date: 2026-12-02 12:21-0300\n"
+"POT-Creation-Date: 2026-12-18 18:42-0300\n"
 "PO-Revision-Date: 2026-12-01\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: French\n"
@@ -23,8 +23,8 @@ msgstr "impossible d'ouvrir : %s"
 msgid "BMP vacío o demasiado grande"
 msgstr "BMP vide ou trop grand"
 
-#: core/bmp.c:48 core/bmp.c:95 core/features.c:92 core/obs.c:367
-#: core/obs.c:474 src/imgload.c:71 src/imgload.c:77
+#: core/bmp.c:48 core/bmp.c:95 core/features.c:92 core/obs.c:368
+#: core/obs.c:475 src/imgload.c:72 src/imgload.c:78
 #, c-format
 msgid "sin memoria"
 msgstr "mémoire insuffisante"
@@ -245,7 +245,7 @@ msgstr "erreur d'écriture : %s"
 msgid "selenographia: sin memoria\n"
 msgstr "selenographia : mémoire insuffisante\n"
 
-#: core/image.c:65
+#: core/image.c:66
 msgid "(sin nombre)"
 msgstr "(sans nom)"
 
@@ -274,101 +274,101 @@ msgstr "le limbe n'est pas visible (arc trop court)"
 msgid "arco de %.0f°: el radio libre es poco confiable"
 msgstr "arc de %.0f° : le rayon libre est peu fiable"
 
-#: core/load.c:24
+#: core/load.c:25
 #, c-format
 msgid "formato no reconocido (se leen FITS y BMP)"
 msgstr "format non reconnu (on lit FITS et BMP)"
 
-#: core/obs.c:21
+#: core/obs.c:22
 msgid "Cámara a foco primario"
 msgstr "Caméra au foyer"
 
-#: core/obs.c:21
+#: core/obs.c:22
 msgid "Afocal (ocular + celular)"
 msgstr "Afocal (oculaire + téléphone)"
 
-#: core/obs.c:21
+#: core/obs.c:22
 msgid "Visual (dibujo)"
 msgstr "Visuel (dessin)"
 
-#: core/obs.c:354
+#: core/obs.c:355
 #, c-format
 msgid "no se pudo escribir %s: %s"
 msgstr "impossible d'écrire %s : %s"
 
-#: core/obs.c:356
+#: core/obs.c:357
 #, c-format
 msgid "no se pudo escribir %s"
 msgstr "impossible d'écrire %s"
 
-#: core/obs.c:365
+#: core/obs.c:366
 #, c-format
 msgid "no hay observation.json en %s"
 msgstr "pas de observation.json dans %s"
 
-#: core/obs.c:451
+#: core/obs.c:452
 #, c-format
 msgid "la observación está sellada"
 msgstr "l'observation est scellée"
 
-#: core/obs.c:457
+#: core/obs.c:458
 #, c-format
 msgid "la imagen mide %d×%d y el sensor de «%s» %d×%d: es de otro instrumento"
 msgstr ""
 "l'image fait %d×%d et le capteur de « %s » %d×%d : elle vient d'un autre "
 "instrument"
 
-#: core/obs.c:462
+#: core/obs.c:463
 #, c-format
 msgid "FOCALLEN = %.0f mm y «%s» tiene %.0f mm: es de otro instrumento"
 msgstr ""
 "FOCALLEN = %.0f mm et « %s » a %.0f mm : elle vient d'un autre instrument"
 
-#: core/obs.c:468
+#: core/obs.c:469
 #, c-format
 msgid "XPIXSZ = %.2f µm y «%s» tiene %.2f µm: es de otro instrumento"
 msgstr ""
 "XPIXSZ = %.2f µm et « %s » a %.2f µm : elle vient d'un autre instrument"
 
-#: core/obs.c:532
+#: core/obs.c:533
 #, c-format
 msgid "Limbo y %d formación(es): residuo %.1f px"
 msgstr "Limbe et %d formation(s) : résidu %.1f px"
 
-#: core/obs.c:538
+#: core/obs.c:539
 #, c-format
 msgid "Las formaciones marcadas no alcanzan para ubicar la imagen"
 msgstr "Les formations marquées ne suffisent pas pour placer l'image"
 
-#: core/obs.c:542
+#: core/obs.c:543
 #, c-format
 msgid "%d formaciones%s: residuo %.1f px%s"
 msgstr "%d formations%s : résidu %.1f px%s"
 
-#: core/obs.c:542
+#: core/obs.c:543
 msgid ", escala del instrumento"
 msgstr ", échelle de l'instrument"
 
-#: core/obs.c:543
+#: core/obs.c:544
 msgid " · imagen espejada"
 msgstr " · image en miroir"
 
-#: core/obs.c:547
+#: core/obs.c:548
 #, c-format
 msgid "Limbo ubicado; falta el giro: marcá una formación conocida"
 msgstr "Limbe placé ; il manque la rotation : marquez une formation connue"
 
-#: core/obs.c:551
+#: core/obs.c:552
 #, c-format
 msgid "Falta otra formación (o el limbo) para ubicar la imagen"
 msgstr "Il faut une autre formation (ou le limbe) pour placer l'image"
 
-#: core/obs.c:552
+#: core/obs.c:553
 #, c-format
 msgid "Sin ubicar: buscá el limbo o marcá dos formaciones"
 msgstr "Non placée : cherchez le limbe ou marquez deux formations"
 
-#: core/obs.c:557
+#: core/obs.c:558
 #, c-format
 msgid " · %d formación(es) del otro lado de la Luna, ignoradas"
 msgstr " · %d formation(s) de l'autre côté de la Lune, ignorée(s)"
@@ -417,55 +417,95 @@ msgstr "Planétaire"
 msgid "Luna"
 msgstr "Lune"
 
-#: src/app.c:37
+#: src/about.c:67
+#, c-format
+msgid "Acerca de %s"
+msgstr "À propos de %s"
+
+#: src/about.c:83
+#, c-format
+msgid "versión %s"
+msgstr "version %s"
+
+#: src/about.c:98
+msgid "Desarrollo"
+msgstr "Développement"
+
+#: src/about.c:101
+msgid "Código fuente"
+msgstr "Code source"
+
+#: src/about.c:105
+msgid "Apoyá el desarrollo"
+msgstr "Soutenir le développement"
+
+#: src/about.c:107
+msgid ""
+"Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te "
+"resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
+msgstr ""
+"C'est un logiciel libre (GPL v3 ou ultérieure) : gratuit, et il le restera. "
+"S'il vous est utile, vous pouvez soutenir son développement par une "
+"contribution volontaire."
+
+#: src/about.c:109
+msgid "Contribuir con PayPal"
+msgstr "Contribuer avec PayPal"
+
+#: src/about.c:115
+#, c-format
+msgid "Los programas de %s"
+msgstr "Les programmes de %s"
+
+#: src/app.c:38
 msgid "enero"
 msgstr "janvier"
 
-#: src/app.c:37
+#: src/app.c:38
 msgid "febrero"
 msgstr "février"
 
-#: src/app.c:37
+#: src/app.c:38
 msgid "marzo"
 msgstr "mars"
 
-#: src/app.c:37
+#: src/app.c:38
 msgid "abril"
 msgstr "avril"
 
-#: src/app.c:37
+#: src/app.c:38
 msgid "mayo"
 msgstr "mai"
 
-#: src/app.c:37
+#: src/app.c:38
 msgid "junio"
 msgstr "juin"
 
-#: src/app.c:38
+#: src/app.c:39
 msgid "julio"
 msgstr "juillet"
 
-#: src/app.c:38
+#: src/app.c:39
 msgid "agosto"
 msgstr "août"
 
-#: src/app.c:38
+#: src/app.c:39
 msgid "septiembre"
 msgstr "septembre"
 
-#: src/app.c:38
+#: src/app.c:39
 msgid "octubre"
 msgstr "octobre"
 
-#: src/app.c:38
+#: src/app.c:39
 msgid "noviembre"
 msgstr "novembre"
 
-#: src/app.c:39
+#: src/app.c:40
 msgid "diciembre"
 msgstr "décembre"
 
-#: src/app.c:98
+#: src/app.c:99
 #, c-format
 msgid ""
 "MARCAR — clic sobre una formación conocida y elegí su nombre · Esc termina"
@@ -473,12 +513,12 @@ msgstr ""
 "MARQUER — cliquez sur une formation connue et choisissez son nom · Échap "
 "termine"
 
-#: src/app.c:99
+#: src/app.c:100
 #, c-format
 msgid "Sellada: solo se agregan notas (A)"
 msgstr "Scellée : on ne peut qu'ajouter des notes (A)"
 
-#: src/app.c:150
+#: src/app.c:158
 #, c-format
 msgid ""
 "<b>%s</b> · edad %.1f d\n"
@@ -497,15 +537,15 @@ msgstr ""
 "  <small>%s</small>\n"
 "Axe %.2f° · demi-diam. %.1f″"
 
-#: src/app.c:152
+#: src/app.c:160
 msgid "Creciente"
 msgstr "Croissante"
 
-#: src/app.c:152
+#: src/app.c:160
 msgid "Menguante"
 msgstr "Décroissante"
 
-#: src/app.c:162
+#: src/app.c:170
 #, c-format
 msgid ""
 "\n"
@@ -518,7 +558,7 @@ msgstr ""
 "Soleil à %.1f°\n"
 "<small>Lever %s · passage %s · coucher %s TU</small>"
 
-#: src/app.c:165
+#: src/app.c:173
 #, c-format
 msgid ""
 "\n"
@@ -527,35 +567,35 @@ msgstr ""
 "\n"
 "<small>Géocentrique : le site se règle dans les Préférences</small>"
 
-#: src/app.c:186
+#: src/app.c:194
 #, c-format
 msgid "Amanecer lunar: %d formaciones con sombras largas"
 msgstr "Lever du Soleil lunaire : %d formations aux ombres longues"
 
-#: src/app.c:187
+#: src/app.c:195
 #, c-format
 msgid "Atardecer lunar: %d formaciones con sombras largas"
 msgstr "Coucher du Soleil lunaire : %d formations aux ombres longues"
 
-#: src/app.c:208 src/cli.c:173
+#: src/app.c:216 src/cli.c:174
 #, c-format
 msgid ", %.1f km"
 msgstr ", %.1f km"
 
-#: src/app.c:209
+#: src/app.c:217
 msgid "del otro lado ahora"
 msgstr "de l'autre côté maintenant"
 
-#: src/app.c:210
+#: src/app.c:218
 msgid "de noche"
 msgstr "de nuit"
 
-#: src/app.c:211
+#: src/app.c:219
 #, c-format
 msgid "Sol a %.1f°"
 msgstr "Soleil à %.1f°"
 
-#: src/app.c:212
+#: src/app.c:220
 #, c-format
 msgid ""
 "<b>%s</b>%s%s%s — %s%s · lat %+.2f° lon %+.2f° · %s · amanecer %s UT (col. "
@@ -564,23 +604,23 @@ msgstr ""
 "<b>%s</b>%s%s%s — %s%s · lat %+.2f° lon %+.2f° · %s · lever du Soleil %s TU "
 "(col. %.1f°) · coucher %s TU (col. %.1f°)"
 
-#: src/app.c:245 src/cli.c:212
+#: src/app.c:253 src/cli.c:213
 msgid "sin ubicar"
 msgstr "non placée"
 
-#: src/app.c:245
+#: src/app.c:253
 msgid "por el limbo"
 msgstr "par le limbe"
 
-#: src/app.c:245
+#: src/app.c:253
 msgid "por formaciones"
 msgstr "par des formations"
 
-#: src/app.c:245 src/cli.c:212
+#: src/app.c:253 src/cli.c:213
 msgid "a mano"
 msgstr "à la main"
 
-#: src/app.c:251
+#: src/app.c:259
 msgid ""
 "<i>Sin observación abierta.\n"
 "N crea una nueva.</i>"
@@ -588,7 +628,7 @@ msgstr ""
 "<i>Aucune observation ouverte.\n"
 "N en crée une nouvelle.</i>"
 
-#: src/app.c:262
+#: src/app.c:270
 #, c-format
 msgid ""
 "<b>%s UT</b>%s%s\n"
@@ -599,7 +639,7 @@ msgstr ""
 "%s\n"
 "Seeing %s · transparence %d%s"
 
-#: src/app.c:263
+#: src/app.c:271
 msgid ""
 "\n"
 "<b>Sellada</b>"
@@ -607,15 +647,15 @@ msgstr ""
 "\n"
 "<b>Scellée</b>"
 
-#: src/app.c:271
+#: src/app.c:279
 msgid "Elegí una imagen."
 msgstr "Choisissez une image."
 
-#: src/app.c:271
+#: src/app.c:279
 msgid "Sin imágenes: I importa."
 msgstr "Pas d'images : I importe."
 
-#: src/app.c:273
+#: src/app.c:281
 #, c-format
 msgid ""
 "%s %d de %d: %s\n"
@@ -624,15 +664,15 @@ msgstr ""
 "%s %d sur %d : %s\n"
 "Placée %s"
 
-#: src/app.c:273
+#: src/app.c:281
 msgid "Dibujo"
 msgstr "Dessin"
 
-#: src/app.c:273 src/app.c:1580
+#: src/app.c:281 src/app.c:1678
 msgid "Imagen"
 msgstr "Image"
 
-#: src/app.c:276
+#: src/app.c:284
 #, c-format
 msgid ""
 "\n"
@@ -643,25 +683,25 @@ msgstr ""
 "Rayon %.0f px · rotation %.1f°%s\n"
 "Résidu %.1f px"
 
-#: src/app.c:278 src/cli.c:419
+#: src/app.c:286 src/cli.c:420
 msgid " · espejada"
 msgstr " · en miroir"
 
-#: src/app.c:308
+#: src/app.c:316
 #, c-format
 msgid "No se pudo guardar: %s"
 msgstr "Impossible d'enregistrer : %s"
 
-#: src/app.c:359
+#: src/app.c:367
 #, c-format
 msgid "colongitud %03d°–%03d°"
 msgstr "colongitude %03d°–%03d°"
 
-#: src/app.c:362
+#: src/app.c:370
 msgid "(sin zona)"
 msgstr "(sans zone)"
 
-#: src/app.c:364
+#: src/app.c:372
 #, c-format
 msgid ""
 "<b>%02d %s %04d %02d:%02d</b>\n"
@@ -672,60 +712,60 @@ msgstr ""
 "%s\n"
 "col. %.1f° · %d img.%s"
 
-#: src/app.c:365 src/cli.c:221
+#: src/app.c:373 src/cli.c:222
 msgid " · sellada"
 msgstr " · scellée"
 
-#: src/app.c:452
+#: src/app.c:460
 #, c-format
 msgid "Observación %s"
 msgstr "Observation %s"
 
-#: src/app.c:467 src/cli.c:228
+#: src/app.c:475 src/cli.c:229
 msgid "dibujo"
 msgstr "dessin"
 
-#: src/app.c:467 src/cli.c:228
+#: src/app.c:475 src/cli.c:229
 msgid "imagen"
 msgstr "image"
 
-#: src/app.c:500
+#: src/app.c:508
 #, c-format
 msgid "Leyendo %s…"
 msgstr "Lecture de %s…"
 
-#: src/app.c:503
+#: src/app.c:511
 #, c-format
 msgid "No se pudo leer %s: %s"
 msgstr "Impossible de lire %s : %s"
 
-#: src/app.c:505
+#: src/app.c:513
 #, c-format
 msgid "Imagen %d de %d: %s (%d×%d)"
 msgstr "Image %d sur %d : %s (%d×%d)"
 
-#: src/app.c:526 src/app.c:568 src/app.c:1228
+#: src/app.c:534 src/app.c:576 src/app.c:1322
 msgid "La observación está sellada."
 msgstr "L'observation est scellée."
 
-#: src/app.c:527
+#: src/app.c:535
 msgid "Importar dibujos"
 msgstr "Importer des dessins"
 
-#: src/app.c:527
+#: src/app.c:535
 msgid "Importar imágenes"
 msgstr "Importer des images"
 
-#: src/app.c:532
+#: src/app.c:540
 msgid "Imágenes (FITS, PNG, JPG, TIFF, BMP)"
 msgstr "Images (FITS, PNG, JPG, TIFF, BMP)"
 
-#: src/app.c:545
+#: src/app.c:553
 #, c-format
 msgid "Importando %s…"
 msgstr "Importation de %s…"
 
-#: src/app.c:558
+#: src/app.c:566
 #, c-format
 msgid ""
 "No se importaron %d archivos:\n"
@@ -736,61 +776,65 @@ msgstr ""
 "\n"
 "%s"
 
-#: src/app.c:570
+#: src/app.c:578
 msgid "La escala del instrumento no se conoce: se busca con radio libre."
 msgstr ""
 "L'échelle de l'instrument est inconnue : recherche avec un rayon libre."
 
-#: src/app.c:572
+#: src/app.c:580
 msgid "Buscando el limbo…"
 msgstr "Recherche du limbe…"
 
-#: src/app.c:672
+#: src/app.c:745
 msgid "N crea una observación nueva; 1 vuelve al mapa"
 msgstr "N crée une nouvelle observation ; 1 revient à la carte"
 
-#: src/app.c:673
+#: src/app.c:746
 msgid "No se pudo leer la imagen"
 msgstr "Impossible de lire l'image"
 
-#: src/app.c:674
+#: src/app.c:747
 msgid "Sin imágenes: I importa imágenes, D dibujos"
 msgstr "Pas d'images : I importe des images, D des dessins"
 
-#: src/app.c:893
+#: src/app.c:968
 #, c-format
 msgid "lat %+.2f° lon %+.2f° · Sol a %.1f°"
 msgstr "lat %+.2f° lon %+.2f° · Soleil à %.1f°"
 
-#: src/app.c:909
+#: src/app.c:984
 #, c-format
 msgid " · valor %.0f"
 msgstr " · valeur %.0f"
 
-#: src/app.c:919
+#: src/app.c:994
 #, c-format
 msgid " · lat %+.2f° lon %+.2f° · Sol a %.1f°"
 msgstr " · lat %+.2f° lon %+.2f° · Soleil à %.1f°"
 
-#: src/app.c:926
+#: src/app.c:1001
 #, c-format
 msgid " · fuera del disco"
 msgstr " · hors du disque"
 
-#: src/app.c:977
+#: src/app.c:1052
 #, c-format
 msgid "Ya hay %d formaciones marcadas en esta imagen."
 msgstr "Il y a déjà %d formations marquées sur cette image."
 
-#: src/app.c:1137 src/dialogs.c:331 src/dialogs.c:402
+#: src/app.c:1212 src/dialogs.c:332 src/dialogs.c:403
 msgid "Fecha inválida. Usá 2026-12-01 23:30 (hora universal)."
 msgstr "Date non valable. Utilisez 2026-12-01 23:30 (temps universel)."
 
-#: src/app.c:1227
+#: src/app.c:1283
+msgid "Para comparar, primero ubicá la imagen sobre la Luna (L o M)"
+msgstr "Pour comparer, placez d'abord l'image sur la Lune (L ou M)"
+
+#: src/app.c:1321
 msgid "Primero abrí una imagen (pestaña Imágenes)."
 msgstr "Ouvrez d'abord une image (onglet Images)."
 
-#: src/app.c:1238
+#: src/app.c:1332
 msgid ""
 "¿Sellar la observación?\n"
 "\n"
@@ -800,7 +844,7 @@ msgstr ""
 "\n"
 "Ensuite les images et leur placement ne changent plus ; on ne peut qu'ajouter des notes, chacune avec sa date."
 
-#: src/app.c:1252
+#: src/app.c:1346
 #, c-format
 msgid ""
 "¿Sacar «%s» de la observación?\n"
@@ -811,373 +855,384 @@ msgstr ""
 "\n"
 "Le fichier n'est pas effacé."
 
-#: src/app.c:1265
+#: src/app.c:1359
 msgid "Exportar el mapa (PNG)"
 msgstr "Exporter la carte (PNG)"
 
-#: src/app.c:1281
+#: src/app.c:1375
 #, c-format
 msgid "Mapa guardado en %s"
 msgstr "Carte enregistrée dans %s"
 
-#: src/app.c:1282
+#: src/app.c:1376
 #, c-format
 msgid "No se pudo escribir %s"
 msgstr "Impossible d'écrire %s"
 
-#: src/app.c:1355
+#: src/app.c:1449
 msgid "_Archivo"
 msgstr "_Fichier"
 
-#: src/app.c:1356
+#: src/app.c:1450
 msgid "_Observación"
 msgstr "_Observation"
 
-#: src/app.c:1357 src/app.c:1400
+#: src/app.c:1451 src/app.c:1495
 msgid "_Imagen"
 msgstr "_Image"
 
-#: src/app.c:1358 src/app.c:1399
+#: src/app.c:1452 src/app.c:1494
 msgid "_Mapa"
 msgstr "_Carte"
 
-#: src/app.c:1359
+#: src/app.c:1453
 msgid "_Ver"
 msgstr "_Affichage"
 
-#: src/app.c:1360
+#: src/app.c:1454
 msgid "_Preferencias"
 msgstr "_Préférences"
 
-#: src/app.c:1361
+#: src/app.c:1455
 msgid "Ay_uda"
 msgstr "_Aide"
 
-#: src/app.c:1362
+#: src/app.c:1456
 msgid "_Nueva observación…"
 msgstr "_Nouvelle observation…"
 
-#: src/app.c:1362
+#: src/app.c:1456
 msgid "Observación nueva (N)"
 msgstr "Nouvelle observation (N)"
 
-#: src/app.c:1363
+#: src/app.c:1457
 msgid "_Importar imágenes…"
 msgstr "_Importer des images…"
 
-#: src/app.c:1363
+#: src/app.c:1457
 msgid "Imágenes de la observación: FITS, PNG, JPG, TIFF (I)"
 msgstr "Images de l'observation : FITS, PNG, JPG, TIFF (I)"
 
-#: src/app.c:1364
+#: src/app.c:1458
 msgid "Importar _dibujos…"
 msgstr "Importer des _dessins…"
 
-#: src/app.c:1364
+#: src/app.c:1458
 msgid "Dibujos al ocular escaneados o fotografiados (D)"
 msgstr "Dessins à l'oculaire, scannés ou photographiés (D)"
 
-#: src/app.c:1365
+#: src/app.c:1459
 msgid "_Exportar el mapa (PNG)…"
 msgstr "_Exporter la carte (PNG)…"
 
-#: src/app.c:1366
+#: src/app.c:1460
 msgid "_Salir"
 msgstr "_Quitter"
 
-#: src/app.c:1367
+#: src/app.c:1461
 msgid "_Instrumentos…"
 msgstr "_Instruments…"
 
-#: src/app.c:1368
+#: src/app.c:1462
 msgid "_Datos de la observación…"
 msgstr "_Données de l'observation…"
 
-#: src/app.c:1368
+#: src/app.c:1462
 msgid "Fecha, seeing, transparencia, zona y notas"
 msgstr "Date, seeing, transparence, zone et notes"
 
-#: src/app.c:1369
+#: src/app.c:1463
 msgid "Agregar una _nota…"
 msgstr "Ajouter une _note…"
 
-#: src/app.c:1369
+#: src/app.c:1463
 msgid "Nota fechada (A)"
 msgstr "Note datée (A)"
 
-#: src/app.c:1370
+#: src/app.c:1464
 msgid "_Sellar…"
 msgstr "_Sceller…"
 
-#: src/app.c:1370
+#: src/app.c:1464
 msgid "Cerrar la observación (C)"
 msgstr "Fermer l'observation (C)"
 
-#: src/app.c:1371
+#: src/app.c:1465
 msgid "Buscar el _limbo"
 msgstr "Chercher le _limbe"
 
-#: src/app.c:1371
+#: src/app.c:1465
 msgid "Con el radio de la efeméride y la escala del instrumento (L)"
 msgstr "Avec le rayon des éphémérides et l'échelle de l'instrument (L)"
 
-#: src/app.c:1372
+#: src/app.c:1466
 msgid "Buscar el limbo con radio _libre"
 msgstr "Chercher le limbe avec un rayon _libre"
 
-#: src/app.c:1372
+#: src/app.c:1466
 msgid "Para medir la escala con un arco largo o el disco entero"
 msgstr "Pour mesurer l'échelle avec un long arc ou le disque entier"
 
-#: src/app.c:1373
+#: src/app.c:1467
 msgid "_Marcar formación"
 msgstr "_Marquer une formation"
 
-#: src/app.c:1373
+#: src/app.c:1467
 msgid "Clic sobre una formación de la imagen y elegir su nombre (M)"
 msgstr "Cliquez sur une formation de l'image et choisissez son nom (M)"
 
-#: src/app.c:1374
+#: src/app.c:1468
 msgid "_Quitar las marcas"
 msgstr "_Enlever les marques"
 
-#: src/app.c:1375
+#: src/app.c:1469
 msgid "Sacar la imagen de la observación…"
 msgstr "Retirer l'image de l'observation…"
 
-#: src/app.c:1376
+#: src/app.c:1470
 msgid "_Ahora"
 msgstr "_Maintenant"
 
-#: src/app.c:1376
+#: src/app.c:1470
 msgid "El mapa a la hora actual (H)"
 msgstr "La carte à l'heure actuelle (H)"
 
-#: src/app.c:1377
+#: src/app.c:1471
 msgid "_Acercar"
 msgstr "_Rapprocher"
 
-#: src/app.c:1378
+#: src/app.c:1472
 msgid "A_lejar"
 msgstr "_Éloigner"
 
-#: src/app.c:1379
+#: src/app.c:1473
 msgid "_Todo"
 msgstr "_Tout"
 
-#: src/app.c:1380
+#: src/app.c:1474
 msgid "_Pantalla completa"
 msgstr "_Plein écran"
 
-#: src/app.c:1380
+#: src/app.c:1474
 msgid "P o F11; Esc para salir"
 msgstr "P ou F11 ; Échap pour sortir"
 
-#: src/app.c:1381
+#: src/app.c:1475
 msgid "_Preferencias…"
 msgstr "_Préférences…"
 
-#: src/app.c:1381
+#: src/app.c:1475
 msgid "Orientación, observador, sitio, idioma"
 msgstr "Orientation, observateur, site, langue"
 
-#: src/app.c:1382
+#: src/app.c:1476
+msgid "_Relieve fino…"
+msgstr "_Relief fin…"
+
+#: src/app.c:1476
+msgid ""
+"Las zonas de relieve de 64 y 128 px/grado: bajarlas o instalar un paquete"
+msgstr ""
+"Les zones de relief à 64 et 128 px/degré : les télécharger ou installer un "
+"paquet"
+
+#: src/app.c:1477
 msgid "_Teclas"
 msgstr "_Touches"
 
-#: src/app.c:1383
+#: src/app.c:1478
 msgid "_Acerca de Selenographia"
 msgstr "À _propos de Selenographia"
 
-#: src/app.c:1387
+#: src/app.c:1482
 msgid "_Grilla selenográfica"
 msgstr "_Grille sélénographique"
 
-#: src/app.c:1387
+#: src/app.c:1482
 msgid "Latitudes y longitudes selenográficas (G)"
 msgstr "Latitudes et longitudes sélénographiques (G)"
 
-#: src/app.c:1388
+#: src/app.c:1483
 msgid "_Contornos de cráteres"
 msgstr "_Contours des cratères"
 
-#: src/app.c:1388
+#: src/app.c:1483
 msgid "Los bordes de los cráteres (K)"
 msgstr "Les bords des cratères (K)"
 
-#: src/app.c:1389
+#: src/app.c:1484
 msgid "_Nombres"
 msgstr "_Noms"
 
-#: src/app.c:1389
+#: src/app.c:1484
 msgid "Nombres de la IAU (B)"
 msgstr "Noms de l'UAI (B)"
 
-#: src/app.c:1390
+#: src/app.c:1485
 msgid "_Terminador"
 msgstr "_Terminateur"
 
-#: src/app.c:1390
+#: src/app.c:1485
 msgid "El límite entre el día y la noche lunar (T)"
 msgstr "La limite entre le jour et la nuit lunaires (T)"
 
-#: src/app.c:1391
+#: src/app.c:1486
 msgid "_Libración"
 msgstr "_Libration"
 
-#: src/app.c:1391
+#: src/app.c:1486
 msgid "La flecha en el limbo que se asoma"
 msgstr "La flèche sur le limbe qui se découvre"
 
-#: src/app.c:1392
+#: src/app.c:1487
 msgid "Luna _realista (LRO)"
 msgstr "Lune _réaliste (LRO)"
 
-#: src/app.c:1392
+#: src/app.c:1487
 msgid "El mosaico de la NASA con relieve, o la Luna esquemática (R)"
 msgstr "La mosaïque de la NASA avec le relief, ou la Lune schématique (R)"
 
-#: src/app.c:1393
+#: src/app.c:1488
 msgid "_Sur arriba"
 msgstr "_Sud en haut"
 
-#: src/app.c:1393
+#: src/app.c:1488
 msgid "Norte o sur arriba (S)"
 msgstr "Nord ou sud en haut (S)"
 
-#: src/app.c:1394
+#: src/app.c:1489
 msgid "_Espejo E-O (diagonal)"
 msgstr "_Miroir E-O (renvoi coudé)"
 
-#: src/app.c:1394
+#: src/app.c:1489
 msgid "La imagen espejada por la diagonal (E)"
 msgstr "L'image en miroir par le renvoi coudé (E)"
 
-#: src/app.c:1395
+#: src/app.c:1490
 msgid "Visión _nocturna"
 msgstr "Vision de _nuit"
 
-#: src/app.c:1395
+#: src/app.c:1490
 msgid "Rojo sobre negro (V o F12)"
 msgstr "Rouge sur noir (V ou F12)"
 
-#: src/app.c:1399
+#: src/app.c:1494
 msgid "La Luna del momento (1)"
 msgstr "La Lune du moment (1)"
 
-#: src/app.c:1400
+#: src/app.c:1495
 msgid "La imagen con los nombres encima (2)"
 msgstr "L'image avec les noms dessus (2)"
 
-#: src/app.c:1577
+#: src/app.c:1675
 msgid "Nueva"
 msgstr "Nouvelle"
 
-#: src/app.c:1577
+#: src/app.c:1675
 msgid "Importar"
 msgstr "Importer"
 
-#: src/app.c:1577 src/app.c:1684
+#: src/app.c:1675 src/app.c:1782
 msgid "Ahora"
 msgstr "Maintenant"
 
-#: src/app.c:1578
+#: src/app.c:1676
 msgid "Limbo"
 msgstr "Limbe"
 
-#: src/app.c:1578
+#: src/app.c:1676
 msgid "Marcar"
 msgstr "Marquer"
 
-#: src/app.c:1578
+#: src/app.c:1676
 msgid "Sur arriba"
 msgstr "Sud en haut"
 
-#: src/app.c:1579
+#: src/app.c:1677
 msgid "Espejo"
 msgstr "Miroir"
 
-#: src/app.c:1579
+#: src/app.c:1677
 msgid "Grilla"
 msgstr "Grille"
 
-#: src/app.c:1579
+#: src/app.c:1677
 msgid "Noche"
 msgstr "Nuit"
 
-#: src/app.c:1580
+#: src/app.c:1678
 msgid "Mapa"
 msgstr "Carte"
 
-#: src/app.c:1600
+#: src/app.c:1698
 msgid "Agrupar:"
 msgstr "Grouper :"
 
-#: src/app.c:1602
+#: src/app.c:1700
 msgid "por fecha"
 msgstr "par date"
 
-#: src/app.c:1603
+#: src/app.c:1701
 msgid "por instrumento"
 msgstr "par instrument"
 
-#: src/app.c:1604
+#: src/app.c:1702
 msgid "por colongitud"
 msgstr "par colongitude"
 
-#: src/app.c:1629
+#: src/app.c:1727
 msgid "Fichas"
 msgstr "Fiches"
 
-#: src/app.c:1646
+#: src/app.c:1744
 msgid "Imágenes"
 msgstr "Images"
 
-#: src/app.c:1683
+#: src/app.c:1781
 msgid "Un día antes ({)"
 msgstr "Un jour avant ({)"
 
-#: src/app.c:1683
+#: src/app.c:1781
 msgid "Una hora antes ([)"
 msgstr "Une heure avant ([)"
 
-#: src/app.c:1684
+#: src/app.c:1782
 msgid "La hora actual (H)"
 msgstr "L'heure actuelle (H)"
 
-#: src/app.c:1685
+#: src/app.c:1783
 msgid "Una hora después (])"
 msgstr "Une heure après (])"
 
-#: src/app.c:1685
+#: src/app.c:1783
 msgid "Un día después (})"
 msgstr "Un jour après (})"
 
-#: src/app.c:1692
+#: src/app.c:1790
 msgid "A la hora de la observación abierta"
 msgstr "À l'heure de l'observation ouverte"
 
-#: src/app.c:1701 src/dialogs.c:302 src/dialogs.c:378
+#: src/app.c:1799 src/dialogs.c:303 src/dialogs.c:379
 msgid "Fecha y hora (UT)"
 msgstr "Date et heure (TU)"
 
-#: src/app.c:1707
+#: src/app.c:1805
 msgid "Efeméride"
 msgstr "Éphémérides"
 
-#: src/app.c:1719
+#: src/app.c:1817
 msgid "Buscar formación (/)"
 msgstr "Chercher une formation (/)"
 
-#: src/app.c:1731
+#: src/app.c:1829
 msgid "Para mirar ahora"
 msgstr "À regarder maintenant"
 
-#: src/app.c:1739
+#: src/app.c:1837
 msgid "Observación"
 msgstr "Observation"
 
-#: src/app.c:1752
+#: src/app.c:1850
 msgid ""
 "<small>Con el limbo, una formación marcada da el giro. Sin limbo hacen falta"
 " dos (con tres o más se detecta también si la imagen está espejada).</small>"
@@ -1186,66 +1241,89 @@ msgstr ""
 " en faut deux (avec trois ou plus on détecte aussi si l'image est en "
 "miroir).</small>"
 
-#: src/app.c:1758
+#: src/app.c:1856
 msgid "Ubicación sobre la Luna"
 msgstr "Placement sur la Lune"
 
-#: src/app.c:1763
+#: src/app.c:1861
 msgid "Formaciones marcadas"
 msgstr "Formations marquées"
 
-#: src/app.c:1765
+#: src/app.c:1864
+msgid "No"
+msgstr "Non"
+
+#: src/app.c:1864
+msgid "Encima"
+msgstr "Superposée"
+
+#: src/app.c:1864
+msgid "Lado a lado"
+msgstr "Côte à côte"
+
+#: src/app.c:1868
+msgid ""
+"La Luna a la hora de la imagen, con su relieve y sus sombras, para reconocer"
+" cráteres chicos (X)"
+msgstr ""
+"La Lune à l'heure de l'image, avec son relief et ses ombres, pour "
+"reconnaître les petits cratères (X)"
+
+#: src/app.c:1879
+msgid "Comparar con la Luna calculada"
+msgstr "Comparer avec la Lune calculée"
+
+#: src/app.c:1881
 msgid "Luna (0.1–99.99 %)"
 msgstr "Lune (0,1–99,99 %)"
 
-#: src/app.c:1765
+#: src/app.c:1881
 msgid "Planetaria (1–99.9 %)"
 msgstr "Planétaire (1–99,9 %)"
 
-#: src/app.c:1765
+#: src/app.c:1881
 msgid "Mínimo–máximo"
 msgstr "Minimum–maximum"
 
-#: src/app.c:1765
+#: src/app.c:1881
 msgid "Brillante (0.5–99.95 %)"
 msgstr "Brillant (0,5–99,95 %)"
 
-#: src/app.c:1770
+#: src/app.c:1886
 msgid "Brillo"
 msgstr "Luminosité"
 
-
-#: src/app.c:1814
+#: src/app.c:1931
 msgid "Leyendo la nomenclatura de la IAU…"
 msgstr "Lecture de la nomenclature de l'UAI…"
 
-#: src/app.c:1819
+#: src/app.c:1936
 msgid "Leyendo el mapa de la Luna (LRO)…"
 msgstr "Lecture de la carte de la Lune (LRO)…"
 
-#: src/app.c:1821
+#: src/app.c:1938
 msgid "Leyendo los instrumentos…"
 msgstr "Lecture des instruments…"
 
-#: src/app.c:1824
+#: src/app.c:1941
 msgid "Armando la ventana…"
 msgstr "Construction de la fenêtre…"
 
-#: src/app.c:1832
+#: src/app.c:1949
 #, c-format
 msgid "No se encontró la nomenclatura (%s): el mapa sale sin nombres."
 msgstr "Nomenclature introuvable (%s) : la carte sera sans noms."
 
-#: src/app.c:1833
+#: src/app.c:1950
 #, c-format
 msgid "Selenographia %s — F1 muestra las teclas%s"
 msgstr "Selenographia %s — F1 montre les touches%s"
 
-#: src/app.c:1834
+#: src/app.c:1951
 msgid " · sin sitio: efeméride geocéntrica (Preferencias)"
 msgstr " · sans site : éphémérides géocentriques (Préférences)"
 
-#: src/cli.c:22
+#: src/cli.c:23
 #, c-format
 msgid ""
 "Selenographia %s — la Luna: efeméride, atlas y observaciones.\n"
@@ -1320,61 +1398,61 @@ msgstr ""
 "DATE : 2026-12-01T23:30:00 ou \"2026-12-01 23:30\" (TU) ; maintenant par défaut.\n"
 "Longitudes du site positives vers l'Est (Montevideo : -34.90,-56.17).\n"
 
-#: src/cli.c:97
+#: src/cli.c:98
 #, c-format
 msgid "fecha no válida: %s\n"
 msgstr "date non valable : %s\n"
 
-#: src/cli.c:110
+#: src/cli.c:111
 #, c-format
 msgid "sitio no válido: %s (LAT,LON[,ALT])\n"
 msgstr "site non valable : %s (LAT,LON[,ALT])\n"
 
-#: src/cli.c:138
+#: src/cli.c:139
 #, c-format
 msgid "Fecha             %s UT, desde %.4f, %.4f (%s)\n"
 msgstr "Date              %s TU, depuis %.4f, %.4f (%s)\n"
 
-#: src/cli.c:139 src/dialogs.c:280
+#: src/cli.c:140 src/dialogs.c:281
 msgid "sitio"
 msgstr "site"
 
-#: src/cli.c:140
+#: src/cli.c:141
 #, c-format
 msgid "Fecha             %s UT, geocéntrica\n"
 msgstr "Date              %s TU, géocentrique\n"
 
-#: src/cli.c:141
+#: src/cli.c:142
 #, c-format
 msgid "Edad              %.2f días (%s)\n"
 msgstr "Âge               %.2f jours (%s)\n"
 
-#: src/cli.c:141 src/moonmap.c:693
+#: src/cli.c:142 src/moonmap.c:891
 msgid "creciente"
 msgstr "croissante"
 
-#: src/cli.c:141 src/moonmap.c:693
+#: src/cli.c:142 src/moonmap.c:891
 msgid "menguante"
 msgstr "décroissante"
 
-#: src/cli.c:142
+#: src/cli.c:143
 #, c-format
 msgid ""
 "Iluminada         %.1f %%   ángulo de fase %.2f°   limbo brillante %.1f°\n"
 msgstr ""
 "Éclairée          %.1f %%   angle de phase %.2f°   limbe brillant %.1f°\n"
 
-#: src/cli.c:144
+#: src/cli.c:145
 #, c-format
 msgid "Colongitud        %.3f°   Sol en latitud selenográfica %+.3f°\n"
 msgstr "Colongitude       %.3f°   Soleil à la latitude sélénographique %+.3f°\n"
 
-#: src/cli.c:145
+#: src/cli.c:146
 #, c-format
 msgid "Libración         l %+.3f°  b %+.3f°  (%s)\n"
 msgstr "Libration         l %+.3f°  b %+.3f°  (%s)\n"
 
-#: src/cli.c:146
+#: src/cli.c:147
 #, c-format
 msgid ""
 "  geocéntrica     l %+.3f°  b %+.3f°  (óptica %+.3f° %+.3f°, física %+.3f° "
@@ -1383,41 +1461,41 @@ msgstr ""
 "  géocentrique    l %+.3f°  b %+.3f°  (optique %+.3f° %+.3f°, physique "
 "%+.3f° %+.3f°)\n"
 
-#: src/cli.c:148
+#: src/cli.c:149
 #, c-format
 msgid "Eje (P)           %.3f°\n"
 msgstr "Axe (P)           %.3f°\n"
 
-#: src/cli.c:149
+#: src/cli.c:150
 #, c-format
 msgid "Semidiámetro      %.1f″   distancia %.0f km   paralaje %.4f°\n"
 msgstr "Demi-diamètre     %.1f″   distance %.0f km   parallaxe %.4f°\n"
 
-#: src/cli.c:150
+#: src/cli.c:151
 #, c-format
 msgid "Posición          AR %.4f°  Dec %+.4f°  (aparente%s)\n"
 msgstr "Position          AD %.4f°  Déc %+.4f°  (apparente%s)\n"
 
-#: src/cli.c:151
+#: src/cli.c:152
 msgid ", topocéntrica"
 msgstr ", topocentrique"
 
-#: src/cli.c:153
+#: src/cli.c:154
 #, c-format
 msgid "Altura            %.2f°   azimut %.2f°   Sol a %.1f°\n"
 msgstr "Hauteur           %.2f°   azimut %.2f°   Soleil à %.1f°\n"
 
-#: src/cli.c:160
+#: src/cli.c:161
 #, c-format
 msgid "Ese día (UT)      sale %s · tránsito %s · se pone %s\n"
 msgstr "Ce jour-là (TU)   lever %s · passage %s · coucher %s\n"
 
-#: src/cli.c:172
+#: src/cli.c:173
 #, c-format
 msgid " — %s"
 msgstr " — %s"
 
-#: src/cli.c:174
+#: src/cli.c:175
 #, c-format
 msgid ""
 "\n"
@@ -1426,32 +1504,32 @@ msgstr ""
 "\n"
 "  latitude %+.3f°  longitude %+.3f°"
 
-#: src/cli.c:175
+#: src/cli.c:176
 #, c-format
 msgid "  — del otro lado de la Luna ahora\n"
 msgstr "  — de l'autre côté de la Lune maintenant\n"
 
-#: src/cli.c:177
+#: src/cli.c:178
 #, c-format
 msgid "  — en el disco a %.3f radios del centro\n"
 msgstr "  — sur le disque, à %.3f rayons du centre\n"
 
-#: src/cli.c:178
+#: src/cli.c:179
 #, c-format
 msgid "  Sol a %.1f° sobre el horizonte lunar"
 msgstr "  Soleil à %.1f° au-dessus de l'horizon lunaire"
 
-#: src/cli.c:179
+#: src/cli.c:180
 #, c-format
 msgid " (noche lunar)"
 msgstr " (nuit lunaire)"
 
-#: src/cli.c:180
+#: src/cli.c:181
 #, c-format
 msgid " (sombras largas: buen momento)"
 msgstr " (ombres longues : bon moment)"
 
-#: src/cli.c:189
+#: src/cli.c:190
 #, c-format
 msgid ""
 "  próximo amanecer (colongitud %.1f°): %s UT\n"
@@ -1460,15 +1538,15 @@ msgstr ""
 "  prochain lever du Soleil (colongitude %.1f°) : %s TU\n"
 "  prochain coucher (colongitude %.1f°) : %s TU\n"
 
-#: src/cli.c:212
+#: src/cli.c:213
 msgid "limbo"
 msgstr "limbe"
 
-#: src/cli.c:212
+#: src/cli.c:213
 msgid "formaciones"
 msgstr "formations"
 
-#: src/cli.c:220
+#: src/cli.c:221
 #, c-format
 msgid ""
 "%s\n"
@@ -1477,12 +1555,12 @@ msgstr ""
 "%s\n"
 "  %s TU · %s · %s%s\n"
 
-#: src/cli.c:222
+#: src/cli.c:223
 #, c-format
 msgid "  zona: %s\n"
 msgstr "  zone : %s\n"
 
-#: src/cli.c:223
+#: src/cli.c:224
 #, c-format
 msgid ""
 "  colongitud %.2f° · libración %+.2f° %+.2f° · iluminada %.0f %% · edad %.1f"
@@ -1491,31 +1569,31 @@ msgstr ""
 "  colongitude %.2f° · libration %+.2f° %+.2f° · éclairée %.0f %% · âge %.1f "
 "j\n"
 
-#: src/cli.c:228
+#: src/cli.c:229
 #, c-format
 msgid "  %2d %s %s  %d×%d  %s"
 msgstr "  %2d %s %s  %d×%d  %s"
 
-#: src/cli.c:230
+#: src/cli.c:231
 #, c-format
 msgid " (radio %.0f px, giro %.1f°%s, residuo %.1f px)"
 msgstr " (rayon %.0f px, rotation %.1f°%s, résidu %.1f px)"
 
-#: src/cli.c:231
+#: src/cli.c:232
 msgid ", espejada"
 msgstr ", en miroir"
 
-#: src/cli.c:234
+#: src/cli.c:235
 #, c-format
 msgid "  nota: %s\n"
 msgstr "  note : %s\n"
 
-#: src/cli.c:237
+#: src/cli.c:238
 #, c-format
 msgid "  nota del %s: %s\n"
 msgstr "  note du %s : %s\n"
 
-#: src/cli.c:274
+#: src/cli.c:275
 #, c-format
 msgid ""
 "\n"
@@ -1524,214 +1602,214 @@ msgstr ""
 "\n"
 "(Sans site : les valeurs sont géocentriques. --site LAT,LON ou Préférences.)\n"
 
-#: src/cli.c:288
+#: src/cli.c:289
 #, c-format
 msgid "--map necesita el archivo PNG\n"
 msgstr "--map demande le fichier PNG\n"
 
-#: src/cli.c:304 src/cli.c:347 src/cli.c:453
+#: src/cli.c:305 src/cli.c:348 src/cli.c:454
 #, c-format
 msgid "no se encontró «%s»\n"
 msgstr "« %s » introuvable\n"
 
-#: src/cli.c:312 src/cli.c:412
+#: src/cli.c:313 src/cli.c:413
 #, c-format
 msgid "no se pudo escribir %s\n"
 msgstr "impossible d'écrire %s\n"
 
-#: src/cli.c:313
+#: src/cli.c:314
 #, c-format
 msgid "%s: %d×%d\n"
 msgstr "%s : %d×%d\n"
 
-#: src/cli.c:327
+#: src/cli.c:328
 #, c-format
 msgid "%s UT — colongitud %.2f°, %s. Cerca del terminador:\n"
 msgstr "%s TU — colongitude %.2f°, %s. Près du terminateur :\n"
 
-#: src/cli.c:328
+#: src/cli.c:329
 msgid "amanecer lunar (creciente)"
 msgstr "lever du Soleil lunaire (croissante)"
 
-#: src/cli.c:328
+#: src/cli.c:329
 msgid "atardecer lunar (menguante)"
 msgstr "coucher du Soleil lunaire (décroissante)"
 
-#: src/cli.c:332
+#: src/cli.c:333
 #, c-format
 msgid "  %s %s %6.1f km   Sol a %4.1f°   lat %+6.2f° lon %+7.2f°\n"
 msgstr "  %s %s %6.1f km   Soleil à %4.1f°   lat %+6.2f° lon %+7.2f°\n"
 
-#: src/cli.c:335
+#: src/cli.c:336
 #, c-format
 msgid "  (nada: la Luna está nueva o el terminador cae en el limbo)\n"
 msgstr "  (rien : la Lune est nouvelle ou le terminateur tombe sur le limbe)\n"
 
-#: src/cli.c:341
+#: src/cli.c:342
 #, c-format
 msgid "--feature necesita un nombre\n"
 msgstr "--feature demande un nom\n"
 
-#: src/cli.c:366
+#: src/cli.c:367
 #, c-format
 msgid "nada\n"
 msgstr "rien\n"
 
-#: src/cli.c:372
+#: src/cli.c:373
 #, c-format
 msgid "--colong necesita los grados\n"
 msgstr "--colong demande les degrés\n"
 
-#: src/cli.c:383
+#: src/cli.c:384
 #, c-format
 msgid "  %s UT   libración l %+5.2f° b %+5.2f°   Sol en lat. %+5.2f°%s\n"
 msgstr "  %s TU   libration l %+5.2f° b %+5.2f°   Soleil à lat. %+5.2f°%s\n"
 
-#: src/cli.c:384
+#: src/cli.c:385
 msgid "   (Luna arriba)"
 msgstr "   (Lune levée)"
 
-#: src/cli.c:384
+#: src/cli.c:385
 msgid "   (Luna bajo el horizonte)"
 msgstr "   (Lune sous l'horizon)"
 
-#: src/cli.c:397
+#: src/cli.c:398
 #, c-format
 msgid "--new-instrument necesita el nombre\n"
 msgstr "--new-instrument demande le nom\n"
 
-#: src/cli.c:413
+#: src/cli.c:414
 #, c-format
 msgid "%s: %s · %.4f″/px\n"
 msgstr "%s : %s · %.4f″/px\n"
 
-#: src/cli.c:418
+#: src/cli.c:419
 #, c-format
 msgid "  %-24s %s · %s · %.3f″/px%s\n"
 msgstr "  %-24s %s · %s · %.3f″/px%s\n"
 
-#: src/cli.c:421
+#: src/cli.c:422
 #, c-format
 msgid "(sin instrumentos: se crean en la ventana, Observación → Instrumentos)\n"
 msgstr ""
 "(aucun instrument : ils se créent dans la fenêtre, Observation → "
 "Instruments)\n"
 
-#: src/cli.c:433
+#: src/cli.c:434
 #, c-format
 msgid "%-40s %s  col. %6.2f°  %2d imág.  %s%s\n"
 msgstr "%-40s %s  col. %6.2f°  %2d img.  %s%s\n"
 
-#: src/cli.c:434
+#: src/cli.c:435
 msgid "  [sellada]"
 msgstr "  [scellée]"
 
-#: src/cli.c:448
+#: src/cli.c:449
 #, c-format
 msgid "--mark OBS N FORMACIÓN X Y\n"
 msgstr "--mark OBS N FORMATION X Y\n"
 
-#: src/cli.c:452
+#: src/cli.c:453
 #, c-format
 msgid "no hay imagen %s\n"
 msgstr "il n'y a pas d'image %s\n"
 
-#: src/cli.c:454
+#: src/cli.c:455
 #, c-format
 msgid "la observación está sellada\n"
 msgstr "l'observation est scellée\n"
 
-#: src/cli.c:455
+#: src/cli.c:456
 #, c-format
 msgid "ya hay %d marcas\n"
 msgstr "il y a déjà %d marques\n"
 
-#: src/cli.c:476
+#: src/cli.c:477
 #, c-format
 msgid "%s sellada\n"
 msgstr "%s scellée\n"
 
-#: src/cli.c:477
+#: src/cli.c:478
 #, c-format
 msgid "%s ya estaba sellada\n"
 msgstr "%s était déjà scellée\n"
 
-#: src/cli.c:484
+#: src/cli.c:485
 #, c-format
 msgid "--new necesita --instrument ID (ver --instruments)\n"
 msgstr "--new demande --instrument ID (voir --instruments)\n"
 
-#: src/dialogs.c:46
+#: src/dialogs.c:47
 #, c-format
 msgid "No se pudo guardar %s"
 msgstr "Impossible d'enregistrer %s"
 
-#: src/dialogs.c:109
+#: src/dialogs.c:110
 #, c-format
 msgid "%.4f″/px → la Luna mide hoy %.0f px; un cuadro cubre %.1f′ × %.1f′"
 msgstr ""
 "%.4f″/px → aujourd'hui la Lune mesure %.0f px ; une image couvre %.1f′ × "
 "%.1f′"
 
-#: src/dialogs.c:111
+#: src/dialogs.c:112
 #, c-format
 msgid "%.4f″/px → la Luna mide hoy %.0f px de diámetro"
 msgstr "%.4f″/px → aujourd'hui la Lune mesure %.0f px de diamètre"
 
-#: src/dialogs.c:112
+#: src/dialogs.c:113
 #, c-format
 msgid "escala desconocida: la imagen se ubica con dos o más formaciones"
 msgstr "échelle inconnue : l'image se place avec deux formations ou plus"
 
-#: src/dialogs.c:170
+#: src/dialogs.c:171
 msgid "Instrumentos"
 msgstr "Instruments"
 
-#: src/dialogs.c:171
+#: src/dialogs.c:172
 msgid "Nuevo"
 msgstr "Nouveau"
 
-#: src/dialogs.c:172
+#: src/dialogs.c:173
 msgid "Borrar"
 msgstr "Supprimer"
 
-#: src/dialogs.c:196
+#: src/dialogs.c:197
 msgid "Nombre"
 msgstr "Nom"
 
-#: src/dialogs.c:198
+#: src/dialogs.c:199
 msgid "Abertura (mm)"
 msgstr "Ouverture (mm)"
 
-#: src/dialogs.c:199
+#: src/dialogs.c:200
 msgid "Focal (mm)"
 msgstr "Focale (mm)"
 
-#: src/dialogs.c:200
+#: src/dialogs.c:201
 msgid "Píxel (µm)"
 msgstr "Pixel (µm)"
 
-#: src/dialogs.c:201
+#: src/dialogs.c:202
 msgid "Escala medida (″/px, 0 = calcular)"
 msgstr "Échelle mesurée (″/px, 0 = calculer)"
 
-#: src/dialogs.c:202
+#: src/dialogs.c:203
 msgid "Sensor ancho (px, 0 = no controlar)"
 msgstr "Largeur du capteur (px, 0 = ne pas vérifier)"
 
-#: src/dialogs.c:203
+#: src/dialogs.c:204
 msgid "Sensor alto (px)"
 msgstr "Hauteur du capteur (px)"
 
-#: src/dialogs.c:207
+#: src/dialogs.c:208
 msgid "Método"
 msgstr "Méthode"
 
-#: src/dialogs.c:210
+#: src/dialogs.c:211
 msgid "Imagen espejada (diagonal)"
 msgstr "Image inversée (renvoi coudé)"
 
-#: src/dialogs.c:212
+#: src/dialogs.c:213
 msgid ""
 "<small>Con la escala, Selenographia sabe cuánto mide la Luna en la imagen y busca el limbo con ese radio.\n"
 "En afocal o en dibujos la escala no se conoce: se ubican con dos o más formaciones.</small>"
@@ -1739,7 +1817,7 @@ msgstr ""
 "<small>Avec l'échelle, Selenographia sait quelle taille a la Lune dans l'image et cherche le limbe avec ce rayon.\n"
 "En afocal ou pour les dessins l'échelle est inconnue : on les place avec deux formations ou plus.</small>"
 
-#: src/dialogs.c:235
+#: src/dialogs.c:236
 #, c-format
 msgid ""
 "¿Borrar «%s»?\n"
@@ -1750,45 +1828,45 @@ msgstr ""
 "\n"
 "Les observations faites avec lui gardent leur copie de l'instrument."
 
-#: src/dialogs.c:248
+#: src/dialogs.c:249
 msgid "Poné un nombre al instrumento."
 msgstr "Donnez un nom à l'instrument."
 
-#: src/dialogs.c:266
+#: src/dialogs.c:267
 msgid "sin dato"
 msgstr "sans donnée"
 
-#: src/dialogs.c:266
+#: src/dialogs.c:267
 msgid "I — perfecto"
 msgstr "I — parfait"
 
-#: src/dialogs.c:266
+#: src/dialogs.c:267
 msgid "II — leves ondulaciones"
 msgstr "II — légères ondulations"
 
-#: src/dialogs.c:267
+#: src/dialogs.c:268
 msgid "III — moderado"
 msgstr "III — moyen"
 
-#: src/dialogs.c:267
+#: src/dialogs.c:268
 msgid "IV — malo"
 msgstr "IV — mauvais"
 
-#: src/dialogs.c:267
+#: src/dialogs.c:268
 msgid "V — muy malo"
 msgstr "V — très mauvais"
 
-#: src/dialogs.c:280
+#: src/dialogs.c:281
 #, c-format
 msgid "%s (%.4f°, %.4f°) — se cambia en Preferencias"
 msgstr "%s (%.4f°, %.4f°) — se change dans les Préférences"
 
-#: src/dialogs.c:282
+#: src/dialogs.c:283
 #, c-format
 msgid "sin sitio: efeméride geocéntrica (Preferencias → Sitio)"
 msgstr "sans site : éphémérides géocentriques (Préférences → Site)"
 
-#: src/dialogs.c:288
+#: src/dialogs.c:289
 msgid ""
 "Primero cargá un instrumento: telescopio y cámara, celular afocal, o el "
 "ocular para los dibujos."
@@ -1796,43 +1874,43 @@ msgstr ""
 "Ajoutez d'abord un instrument : télescope et caméra, téléphone afocal, ou "
 "l'oculaire pour les dessins."
 
-#: src/dialogs.c:293
+#: src/dialogs.c:294
 msgid "Observación nueva"
 msgstr "Nouvelle observation"
 
-#: src/dialogs.c:294
+#: src/dialogs.c:295
 msgid "Crear"
 msgstr "Créer"
 
-#: src/dialogs.c:305
+#: src/dialogs.c:306
 msgid "Instrumento"
 msgstr "Instrument"
 
-#: src/dialogs.c:312 src/dialogs.c:382
+#: src/dialogs.c:313 src/dialogs.c:383
 msgid "Observador"
 msgstr "Observateur"
 
-#: src/dialogs.c:314 src/dialogs.c:384
+#: src/dialogs.c:315 src/dialogs.c:385
 msgid "Zona o formación"
 msgstr "Zone ou formation"
 
-#: src/dialogs.c:316 src/dialogs.c:386
+#: src/dialogs.c:317 src/dialogs.c:387
 msgid "Seeing (Antoniadi)"
 msgstr "Seeing (Antoniadi)"
 
-#: src/dialogs.c:317 src/dialogs.c:387
+#: src/dialogs.c:318 src/dialogs.c:388
 msgid "Transparencia (1–5, 0 = sin dato)"
 msgstr "Transparence (1–5, 0 = sans donnée)"
 
-#: src/dialogs.c:318
+#: src/dialogs.c:319
 msgid "Nota"
 msgstr "Note"
 
-#: src/dialogs.c:320
+#: src/dialogs.c:321
 msgid "Sitio"
 msgstr "Site"
 
-#: src/dialogs.c:323
+#: src/dialogs.c:324
 msgid ""
 "<small>Una observación usa un solo instrumento. Con otro instrumento el "
 "mismo día, creá otra observación.</small>"
@@ -1840,89 +1918,89 @@ msgstr ""
 "<small>Une observation utilise un seul instrument. Avec un autre instrument "
 "le même jour, créez une autre observation.</small>"
 
-#: src/dialogs.c:346
+#: src/dialogs.c:347
 #, c-format
 msgid "No se pudo crear la observación: %s"
 msgstr "Impossible de créer l'observation : %s"
 
-#: src/dialogs.c:368
+#: src/dialogs.c:369
 msgid "La observación está sellada: solo se agregan notas (A)."
 msgstr "L'observation est scellée : on ne peut qu'ajouter des notes (A)."
 
-#: src/dialogs.c:369
+#: src/dialogs.c:370
 msgid "Datos de la observación"
 msgstr "Données de l'observation"
 
-#: src/dialogs.c:380
+#: src/dialogs.c:381
 msgid "Duración (min)"
 msgstr "Durée (min)"
 
-#: src/dialogs.c:397
+#: src/dialogs.c:398
 msgid "Notas"
 msgstr "Notes"
 
-#: src/dialogs.c:434
+#: src/dialogs.c:435
 msgid "Preferencias"
 msgstr "Préférences"
 
-#: src/dialogs.c:441
+#: src/dialogs.c:442
 msgid "_Norte arriba"
 msgstr "_Nord en haut"
 
-#: src/dialogs.c:442
+#: src/dialogs.c:443
 msgid "_Sur arriba (hemisferio sur)"
 msgstr "_Sud en haut (hémisphère sud)"
 
-#: src/dialogs.c:447
+#: src/dialogs.c:448
 msgid "Orientación por defecto:"
 msgstr "Orientation par défaut :"
 
-#: src/dialogs.c:448
+#: src/dialogs.c:449
 msgid "_Espejo Este-Oeste (diagonal)"
 msgstr "_Miroir Est-Ouest (renvoi coudé)"
 
-#: src/dialogs.c:450
+#: src/dialogs.c:451
 msgid "Observador por defecto:"
 msgstr "Observateur par défaut :"
 
-#: src/dialogs.c:452
+#: src/dialogs.c:453
 msgid "Sitio:"
 msgstr "Site :"
 
-#: src/dialogs.c:453
+#: src/dialogs.c:454
 msgid "_Usar el sitio (libración, semidiámetro y altura desde el lugar)"
 msgstr ""
 "_Utiliser le site (libration, demi-diamètre et hauteur depuis le lieu)"
 
-#: src/dialogs.c:455
+#: src/dialogs.c:456
 msgid "Nombre del sitio:"
 msgstr "Nom du site :"
 
-#: src/dialogs.c:457
+#: src/dialogs.c:458
 msgid "Latitud (°, + Norte):"
 msgstr "Latitude (°, + Nord) :"
 
-#: src/dialogs.c:459
+#: src/dialogs.c:460
 msgid "Longitud (°, + Este):"
 msgstr "Longitude (°, + Est) :"
 
-#: src/dialogs.c:461
+#: src/dialogs.c:462
 msgid "Altura (m):"
 msgstr "Altitude (m) :"
 
-#: src/dialogs.c:463
+#: src/dialogs.c:464
 msgid "Mostrar la _presentación al iniciar"
 msgstr "Afficher la _présentation au démarrage"
 
-#: src/dialogs.c:465
+#: src/dialogs.c:466
 msgid "Tema «Clásico _Unix» (Motif / NeXT)"
 msgstr "Thème « Unix _classique » (Motif / NeXT)"
 
-#: src/dialogs.c:467 src/i18n.c:128
+#: src/dialogs.c:468 src/i18n.c:134
 msgid "Idioma:"
 msgstr "Langue :"
 
-#: src/dialogs.c:469
+#: src/dialogs.c:470
 msgid ""
 "<small>Las longitudes al Oeste son negativas (Montevideo: −34.90, −56.17).\n"
 "El idioma es el mismo para todas las apps de Sculptor Astro Soft.</small>"
@@ -1930,158 +2008,158 @@ msgstr ""
 "<small>Les longitudes à l'Ouest sont négatives (Montevideo : −34.90, −56.17).\n"
 "La langue est la même pour toutes les apps de Sculptor Astro Soft.</small>"
 
-#: src/dialogs.c:540
+#: src/dialogs.c:541
 msgid "¿Qué formación es?"
 msgstr "Quelle formation est-ce ?"
 
-#: src/dialogs.c:547
+#: src/dialogs.c:548
 msgid ""
 "Las más cercanas al clic; escribí para buscar otra (también en inglés):"
 msgstr ""
 "Les plus proches du clic ; tapez pour en chercher une autre (aussi en "
 "anglais) :"
 
-#: src/dialogs.c:548
+#: src/dialogs.c:549
 msgid "Escribí el nombre (Copernicus, Plato, Mare Crisium…):"
 msgstr "Tapez le nom (Copernicus, Plato, Mare Crisium…) :"
 
-#: src/dialogs.c:589
+#: src/dialogs.c:590
 msgid "Nota agregada después del sello"
 msgstr "Note ajoutée après le scellé"
 
-#: src/dialogs.c:589
+#: src/dialogs.c:590
 msgid "Nota de la observación"
 msgstr "Note de l'observation"
 
-#: src/dialogs.c:621
+#: src/dialogs.c:622
 msgid "vista Mapa / Imagen"
 msgstr "vue Carte / Image"
 
-#: src/dialogs.c:622
+#: src/dialogs.c:623
 msgid "el mapa ahora (hora actual)"
 msgstr "la carte maintenant (heure actuelle)"
 
-#: src/dialogs.c:623
+#: src/dialogs.c:624
 msgid "una hora antes / después"
 msgstr "une heure avant / après"
 
-#: src/dialogs.c:623
+#: src/dialogs.c:624
 msgid "un día antes / después"
 msgstr "un jour avant / après"
 
-#: src/dialogs.c:624
+#: src/dialogs.c:625
 msgid "norte o sur arriba"
 msgstr "nord ou sud en haut"
 
-#: src/dialogs.c:624
+#: src/dialogs.c:625
 msgid "espejo Este-Oeste (diagonal)"
 msgstr "miroir Est-Ouest (renvoi coudé)"
 
-#: src/dialogs.c:625
+#: src/dialogs.c:626
 msgid "grilla selenográfica"
 msgstr "grille sélénographique"
 
-#: src/dialogs.c:625
+#: src/dialogs.c:626
 msgid "terminador"
 msgstr "terminateur"
 
-#: src/dialogs.c:625
+#: src/dialogs.c:626
 msgid "contornos de cráteres"
 msgstr "contours des cratères"
 
-#: src/dialogs.c:626
+#: src/dialogs.c:627
 msgid "nombres"
 msgstr "noms"
 
-#: src/dialogs.c:626
+#: src/dialogs.c:627
 msgid "Luna realista (LRO) o esquemática"
 msgstr "Lune réaliste (LRO) ou schématique"
 
-#: src/dialogs.c:626
+#: src/dialogs.c:627
 msgid "buscar una formación"
 msgstr "chercher une formation"
 
-#: src/dialogs.c:627
+#: src/dialogs.c:628
 msgid "acercar / alejar / todo; la rueda también acerca"
 msgstr "rapprocher / éloigner / tout ; la molette aussi"
 
-#: src/dialogs.c:627
+#: src/dialogs.c:628
 msgid "Flechas"
 msgstr "Flèches"
 
-#: src/dialogs.c:627
+#: src/dialogs.c:628
 msgid "mover"
 msgstr "déplacer"
 
-#: src/dialogs.c:628
+#: src/dialogs.c:629
 msgid "observación nueva"
 msgstr "nouvelle observation"
 
-#: src/dialogs.c:628
+#: src/dialogs.c:629
 msgid "importar imágenes / dibujos"
 msgstr "importer des images / dessins"
 
-#: src/dialogs.c:629
+#: src/dialogs.c:630
 msgid "Tab / Mayús+Tab"
 msgstr "Tab / Maj+Tab"
 
-#: src/dialogs.c:629
+#: src/dialogs.c:630
 msgid "imagen siguiente / anterior"
 msgstr "image suivante / précédente"
 
-#: src/dialogs.c:630
+#: src/dialogs.c:631
 msgid "buscar el limbo (radio fijo de la efeméride)"
 msgstr "chercher le limbe (rayon fixe des éphémérides)"
 
-#: src/dialogs.c:631
+#: src/dialogs.c:632
 msgid "marcar una formación en la imagen (clic, y elegir el nombre)"
 msgstr "marquer une formation sur l'image (clic, puis choisir le nom)"
 
-#: src/dialogs.c:632
+#: src/dialogs.c:633
 msgid "clic derecho"
 msgstr "clic droit"
 
-#: src/dialogs.c:632
+#: src/dialogs.c:633
 msgid "en la imagen: quitar la marca más cercana"
 msgstr "sur l'image : enlever la marque la plus proche"
 
-#: src/dialogs.c:633
+#: src/dialogs.c:634
 msgid "sellar (cerrar) la observación"
 msgstr "sceller (fermer) l'observation"
 
-#: src/dialogs.c:633
+#: src/dialogs.c:634
 msgid "agregar una nota"
 msgstr "ajouter une note"
 
-#: src/dialogs.c:634
+#: src/dialogs.c:635
 msgid "V / F12"
 msgstr "V / F12"
 
-#: src/dialogs.c:634
+#: src/dialogs.c:635
 msgid "visión nocturna"
 msgstr "vision de nuit"
 
-#: src/dialogs.c:634
+#: src/dialogs.c:635
 msgid "P / F11"
 msgstr "P / F11"
 
-#: src/dialogs.c:634
+#: src/dialogs.c:635
 msgid "pantalla completa"
 msgstr "plein écran"
 
-#: src/dialogs.c:635
+#: src/dialogs.c:636
 msgid "Esc"
 msgstr "Échap"
 
-#: src/dialogs.c:635
+#: src/dialogs.c:636
 msgid "salir del modo marcar o de la pantalla completa"
 msgstr "quitter le mode marquer ou le plein écran"
 
-#: src/dialogs.c:635
+#: src/dialogs.c:636
 msgid "salir"
 msgstr "quitter"
 
-#: src/dialogs.c:640
+#: src/dialogs.c:641
 msgid ""
 "\n"
 "Las teclas de una letra no actúan mientras se escribe en un campo."
@@ -2089,38 +2167,25 @@ msgstr ""
 "\n"
 "Les touches d'une lettre n'agissent pas pendant la saisie dans un champ."
 
-#: src/dialogs.c:642
+#: src/dialogs.c:643
 msgid "Teclas"
 msgstr "Touches"
 
-#: src/dialogs.c:652
-#, c-format
+#: src/dialogs.c:654
 msgid ""
-"Selenographia %s\n"
-"The Moon, mapped and observed\n"
-"\n"
 "Efeméride lunar local con libración y terminador, nombres IAU sobre la Luna y sobre las propias imágenes, y fichas de observación.\n"
 "\n"
-"Sculptor Astro Soft · software libre, GPL v3 o posterior.\n"
-"Efeméride según J. Meeus, Astronomical Algorithms (caps. 47, 48 y 53).\n"
-"Nomenclatura: Gazetteer of Planetary Nomenclature, IAU WGPSN / USGS (dominio público).\n"
-"Núcleo FITS de Photometria; limbo de Heliographia."
+"Efeméride según J. Meeus, Astronomical Algorithms (caps. 47, 48 y 53). Nomenclatura: Gazetteer of Planetary Nomenclature, IAU WGPSN / USGS (dominio público). Núcleo FITS de Photometria; limbo de Heliographia."
 msgstr ""
-"Selenographia %s\n"
-"The Moon, mapped and observed\n"
+"Éphéméride lunaire locale avec libration et terminateur, noms UAI sur la Lune et sur vos propres images, et fiches d'observation.\n"
 "\n"
-"Éphémérides lunaires locales avec libration et terminateur, noms de l'UAI sur la Lune et sur vos propres images, et fiches d'observation.\n"
-"\n"
-"Sculptor Astro Soft · logiciel libre, GPL v3 ou ultérieure.\n"
-"Éphémérides d'après J. Meeus, Astronomical Algorithms (chapitres 47, 48 et 53).\n"
-"Nomenclature : Gazetteer of Planetary Nomenclature, UAI WGPSN / USGS (domaine public).\n"
-"Noyau FITS de Photometria ; ajustement du limbe de Heliographia."
+"Éphéméride d'après J. Meeus, Astronomical Algorithms (chap. 47, 48 et 53). Nomenclature : Gazetteer of Planetary Nomenclature, IAU WGPSN / USGS (domaine public). Noyau FITS de Photometria ; limbe d'Heliographia."
 
-#: src/i18n.c:95
+#: src/i18n.c:101
 msgid "Automático (el del sistema)"
 msgstr "Automatique (celle du système)"
 
-#: src/i18n.c:98
+#: src/i18n.c:104
 msgid ""
 "El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al "
 "volver a abrirlas."
@@ -2128,7 +2193,7 @@ msgstr ""
 "La langue de toutes les applications de Sculptor Astro Soft. Elle s'applique"
 " à leur prochaine ouverture."
 
-#: src/i18n.c:105
+#: src/i18n.c:111
 msgid ""
 "El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
 " Soft."
@@ -2136,78 +2201,78 @@ msgstr ""
 "La nouvelle langue apparaîtra à la prochaine ouverture des applications de "
 "Sculptor Astro Soft."
 
-#: src/i18n.c:123
+#: src/i18n.c:129
 msgid "Idioma"
 msgstr "Langue"
 
-#: src/i18n.c:124
+#: src/i18n.c:130
 msgid "Cancelar"
 msgstr "Annuler"
 
-#: src/i18n.c:124
+#: src/i18n.c:130
 msgid "_Aceptar"
 msgstr "_Valider"
 
-#: src/imgload.c:55
+#: src/imgload.c:56
 msgid "no se pudo leer el FITS"
 msgstr "impossible de lire le FITS"
 
-#: src/imgload.c:64
+#: src/imgload.c:65
 msgid "formato no reconocido"
 msgstr "format non reconnu"
 
-#: src/moonmap.c:634
+#: src/moonmap.c:832
 msgid "Este"
 msgstr "Est"
 
-#: src/moonmap.c:634
+#: src/moonmap.c:832
 msgid "Oeste"
 msgstr "Ouest"
 
-#: src/moonmap.c:634
+#: src/moonmap.c:832
 msgid "Norte"
 msgstr "Nord"
 
-#: src/moonmap.c:634
+#: src/moonmap.c:832
 msgid "Sur"
 msgstr "Sud"
 
-#: src/moonmap.c:635
+#: src/moonmap.c:833
 #, c-format
 msgid "libración pequeña (%.1f°)"
 msgstr "libration faible (%.1f°)"
 
-#: src/moonmap.c:637 src/moonmap.c:639
+#: src/moonmap.c:835 src/moonmap.c:837
 #, c-format
 msgid "%.1f° hacia el limbo %s"
 msgstr "%.1f° vers le limbe %s"
 
-#: src/moonmap.c:640
+#: src/moonmap.c:838
 #, c-format
 msgid "%.1f° hacia el %s-%s"
 msgstr "%.1f° vers le %s-%s"
 
-#: src/moonmap.c:648
+#: src/moonmap.c:846
 msgctxt "punto cardinal"
 msgid "N"
 msgstr "N"
 
-#: src/moonmap.c:648
+#: src/moonmap.c:846
 msgctxt "punto cardinal"
 msgid "S"
 msgstr "S"
 
-#: src/moonmap.c:649
+#: src/moonmap.c:847
 msgctxt "punto cardinal"
 msgid "E"
 msgstr "E"
 
-#: src/moonmap.c:649
+#: src/moonmap.c:847
 msgctxt "punto cardinal"
 msgid "O"
 msgstr "O"
 
-#: src/moonmap.c:691
+#: src/moonmap.c:889
 #, c-format
 msgid ""
 "<b>%s UT</b>\n"
@@ -2222,16 +2287,121 @@ msgstr ""
 "Libration l %+.2f° b %+.2f° · %s\n"
 "Axe %.1f° · demi-diamètre %d′ %02d″"
 
-#: src/session.c:18
+#: src/relieve.c:111
+#, c-format
+msgid "Relieve fino: %d zonas bajadas, %d no se pudieron bajar"
+msgstr "Relief fin : %d zones téléchargées, %d n'ont pas pu l'être"
+
+#: src/relieve.c:112
+#, c-format
+msgid "Relieve fino: %d zonas bajadas"
+msgstr "Relief fin : %d zones téléchargées"
+
+#: src/relieve.c:183
+msgid "¿Bajar el relieve fino de esta zona?"
+msgstr "Télécharger le relief fin de cette région ?"
+
+#: src/relieve.c:186
+msgid ""
+"Para ver las sombras y el relieve en detalle, Selenographia puede bajar de internet las zonas que hagan falta (de medio a tres megabytes cada una), de la versión «relieve» de su repositorio en GitHub. Solo se piden esos archivos: no se envía nada tuyo.\n"
+"\n"
+"Si preferís no darle red al programa, podés instalar el paquete entero desde Preferencias → Relieve fino. Sin las zonas, el mapa usa el relieve de toda la Luna que viene con el programa."
+msgstr ""
+"Pour montrer les ombres et le relief en détail, Selenographia peut télécharger les zones nécessaires (d'un demi à trois mégaoctets chacune), depuis la version « relieve » de son dépôt sur GitHub. Seuls ces fichiers sont demandés : rien de vous n'est envoyé.\n"
+"\n"
+"Si vous préférez ne pas donner accès au réseau au programme, vous pouvez installer le paquet complet depuis Préférences → Relief fin. Sans les zones, la carte utilise le relief de toute la Lune fourni avec le programme."
+
+#: src/relieve.c:191
+msgid "_No, gracias"
+msgstr "_Non, merci"
+
+#: src/relieve.c:191
+msgid "_Bajar cuando haga falta"
+msgstr "_Télécharger si nécessaire"
+
+#: src/relieve.c:344
+#, c-format
+msgid ""
+"Zonas instaladas: %d de 360 a 64 px/grado y %d de 360 a 128 px/grado.\n"
+"Carpeta: %s"
+msgstr ""
+"Zones installées : %d sur 360 à 64 px/degré et %d sur 360 à 128 px/degré.\n"
+"Dossier : %s"
+
+#: src/relieve.c:355
+msgid "Instalar un paquete de relieve"
+msgstr "Installer un paquet de relief"
+
+#: src/relieve.c:359
+msgid "Paquetes de relieve (relieve-*.zip)"
+msgstr "Paquets de relief (relieve-*.zip)"
+
+#: src/relieve.c:379
+#, c-format
+msgid "%s no es un archivo zip."
+msgstr "%s n'est pas un fichier zip."
+
+#: src/relieve.c:382
+#, c-format
+msgid "Se instalaron %d zonas; %d estaban dañadas y se saltearon."
+msgstr "%d zones installées ; %d étaient endommagées et ont été ignorées."
+
+#: src/relieve.c:385
+#, c-format
+msgid "Se instalaron %d zonas."
+msgstr "%d zones installées."
+
+#: src/relieve.c:396
+msgid "Relieve fino"
+msgstr "Relief fin"
+
+#: src/relieve.c:402
+msgid ""
+"El relieve de toda la Luna (16 px/grado, unos 2 km) viene con el programa. "
+"Para acercarse con sombras y detalle hacen falta las zonas de 64 y 128 "
+"px/grado (unos 500 y 250 m), de SLDEM2015 y LOLA, que se bajan aparte: a "
+"demanda, o en un paquete."
+msgstr ""
+"Le relief de toute la Lune (16 px/degré, environ 2 km) est fourni avec le "
+"programme. Pour zoomer avec ombres et détails, il faut les zones à 64 et 128"
+" px/degré (environ 500 et 250 m), de SLDEM2015 et LOLA, téléchargées à part "
+": à la demande, ou en paquet."
+
+#: src/relieve.c:409
+msgid "_Bajar de internet las zonas que hagan falta"
+msgstr "_Télécharger les zones nécessaires"
+
+#: src/relieve.c:412
+msgid ""
+"Solo se piden los archivos de las zonas, a GitHub; no se envía nada tuyo."
+msgstr ""
+"Seuls les fichiers des zones sont demandés, à GitHub ; rien de vous n'est "
+"envoyé."
+
+#: src/relieve.c:423
+#, c-format
+msgid ""
+"Sin red: bajá <b>relieve-064.zip</b> (unos 150 MB) o <b>relieve-128.zip</b> "
+"(unos 600 MB) de <a href=\"%s\">la versión «relieve»</a> e instalalo acá."
+msgstr ""
+"Sans réseau : téléchargez <b>relieve-064.zip</b> (environ 150 Mo) ou "
+"<b>relieve-128.zip</b> (environ 600 Mo) depuis <a href=\"%s\">la version « "
+"relieve »</a> et installez-le ici."
+
+#: src/relieve.c:434
+msgid "_Instalar un paquete…"
+msgstr "_Installer un paquet…"
+
+#: src/session.c:19
 #, c-format
 msgid "No se encontró el limbo: %s"
 msgstr "Limbe introuvable : %s"
 
-#: src/session.c:18
+#: src/session.c:19
 msgid "sin puntos"
 msgstr "aucun point"
 
-#: src/session.c:28
+#: src/session.c:29
 #, c-format
 msgid ""
 "Limbo: centro (%.1f, %.1f), radio %.1f px%s, %d puntos, residuo %.2f px, "
@@ -2240,68 +2410,29 @@ msgstr ""
 "Limbe : centre (%.1f, %.1f), rayon %.1f px%s, %d points, résidu %.2f px, arc"
 " %.0f°. %s"
 
-#: src/session.c:29
+#: src/session.c:30
 msgid " (fijo)"
 msgstr " (fixe)"
 
-#: src/session.c:54
+#: src/session.c:55
 #, c-format
 msgid "%s: %d×%d%s"
 msgstr "%s : %d×%d%s"
 
-#: src/session.c:55
+#: src/session.c:56
 msgid ", con hora en la cabecera"
 msgstr ", avec l'heure dans l'en-tête"
 
-#: src/splash.c:138
+#: src/splash.c:179
 #, c-format
 msgid "versión %s · software libre, GPL v3"
 msgstr "version %s · logiciel libre, GPL v3"
 
-#: src/splash.c:178
+#: src/splash.c:230
 #, c-format
 msgid "Iniciando…"
 msgstr "Démarrage…"
 
-#: src/splash.c:195
+#: src/splash.c:247
 msgid "Listo."
 msgstr "Prêt."
-
-#: src/about.c
-#, c-format
-msgid "Acerca de %s"
-msgstr "À propos de %s"
-
-#: src/about.c
-#, c-format
-msgid "versión %s"
-msgstr "version %s"
-
-#: src/about.c
-msgid "Desarrollo"
-msgstr "Développement"
-
-#: src/about.c
-msgid "Código fuente"
-msgstr "Code source"
-
-#: src/about.c
-msgid "Apoyá el desarrollo"
-msgstr "Soutenir le développement"
-
-#: src/about.c
-msgid "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
-msgstr "C'est un logiciel libre (GPL v3 ou ultérieure) : gratuit, et il le restera. S'il vous est utile, vous pouvez soutenir son développement par une contribution volontaire."
-
-#: src/about.c
-msgid "Contribuir con PayPal"
-msgstr "Contribuer avec PayPal"
-
-#: src/about.c
-#, c-format
-msgid "Los programas de %s"
-msgstr "Les programmes de %s"
-
-#: src/about.c
-msgid "Efeméride lunar local con libración y terminador, nombres IAU sobre la Luna y sobre las propias imágenes, y fichas de observación.\n\nEfeméride según J. Meeus, Astronomical Algorithms (caps. 47, 48 y 53). Nomenclatura: Gazetteer of Planetary Nomenclature, IAU WGPSN / USGS (dominio público). Núcleo FITS de Photometria; limbo de Heliographia."
-msgstr "Éphéméride lunaire locale avec libration et terminateur, noms UAI sur la Lune et sur vos propres images, et fiches d'observation.\n\nÉphéméride d'après J. Meeus, Astronomical Algorithms (chap. 47, 48 et 53). Nomenclature : Gazetteer of Planetary Nomenclature, IAU WGPSN / USGS (domaine public). Noyau FITS de Photometria ; limbe d'Heliographia."

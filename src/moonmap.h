@@ -52,6 +52,14 @@ int    moonmap_relief(void);
 const char *moonmap_relief_dir(void);
 int    moonmap_relief_missing(RlZone *out, int max);
 void   moonmap_relief_rescan(void);
+unsigned moonmap_relief_gen(void);   /* cambia con cada moonmap_relief_rescan() */
+
+/* La Luna del momento (albedo, relieve y sombras) con otra geometría: to_disk(ud, x, y, &ξ, &η) da el punto del disco
+ * de cada píxel de salida; px_per_radius, píxeles por radio lunar. Lo de fuera del disco queda transparente. Para
+ * comparar con una imagen ubicada. */
+typedef void (*SlToDisk)(void *ud, double x, double y, double *xi, double *eta);
+cairo_surface_t *moonmap_render_field(int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o,
+                                      double px_per_radius, SlToDisk to_disk, void *ud);
 
 void   moonmap_draw(cairo_t *cr, int w, int h, const SlMoon *m, const SlFeatures *fs, const MapOpts *o,
                     MapCache *cache);
