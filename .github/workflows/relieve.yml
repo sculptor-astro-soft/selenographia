@@ -1,0 +1,92 @@
+# El relieve fino de la Luna: baja SLDEM2015 y LOLA GDR (128 px/grado) de imbrium.mit.edu, los corta en zonas de
+# 10°×10° con tools/zones.py y publica todo en la versión «relieve» (se rehace cada vez). Corre cuando cambia
+# zones.py o este archivo, o a mano. Los datos son de dominio público (NASA LOLA Team, JAXA SELENE/Kaguya Team).
+
+name: Relieve
+
+on:
+  push:
+    paths: ['tools/zones.py', '.github/workflows/relieve.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: relieve
+  cancel-in-progress: false
+
+jobs:
+  zonas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      # paso: corre una orden y, si falla, deja sus últimas líneas como anotación de error
+      - name: Ayuda para los pasos
+        run: |
+          cat > "$RUNNER_TEMP/paso.sh" <<'EOF'
+          paso() {
+              if "$@" > "$RUNNER_TEMP/paso.log" 2>&1; then r=0; else r=$?; fi
+              cat "$RUNNER_TEMP/paso.log"
+              if [ $r -ne 0 ]; then
+                  m=$(tail -n 40 "$RUNNER_TEMP/paso.log" | sed -e 's/%/%25/g' -e 's/\r//g' | awk 'BEGIN{ORS="%0A"}{print}')
+                  echo "::error title=Falló: $*::$m"
+              fi
+              return $r
+          }
+          EOF
+
+      - uses: actions/checkout@v4
+
+      - name: Bajar SLDEM2015 y LDEM_128 (unos 5 GB)
+        run: |
+          . "$RUNNER_TEMP/paso.sh"
+          mkdir -p "$RUNNER_TEMP/src" && cd "$RUNNER_TEMP/src"
+          S=https://imbrium.mit.edu/DATA/SLDEM2015/GLOBAL/FLOAT_IMG/SLDEM2015_128_60S_60N_000_360_FLOAT
+          L=https://imbrium.mit.edu/DATA/LOLA_GDR/CYLINDRICAL/IMG/LDEM_128
+          for u in $S.LBL $S.IMG $L.LBL $L.IMG; do
+              paso curl -fsSL --retry 8 --retry-delay 20 --retry-all-errors -C - -o "$(basename $u)" "$u"
+          done
+          ls -l
+          grep -E 'SAMPLE_TYPE|SAMPLE_BITS|UNIT|SCALING_FACTOR|OFFSET|LINES|LINE_SAMPLES|LATITUDE|LONGITUDE|RESOLUTION|MISSING' *.LBL
+
+      - name: Zonas
+        run: |
+          . "$RUNNER_TEMP/paso.sh"
+          pip install --break-system-packages -q numpy
+          S="$RUNNER_TEMP/src"
+          paso python3 tools/zones.py "$S/SLDEM2015_128_60S_60N_000_360_FLOAT.LBL" "$S/LDEM_128.LBL" out
+          rm -f "$S"/*.IMG
+          cd out
+          zip -q -0 ../relieve-064.zip z064_*.slz
+          zip -q -0 ../relieve-128.zip z128_*.slz
+          cd ..
+          python3 tools/zones.py --check out/global016.slz
+          python3 tools/zones.py --check out/z128_S10_340.slz
+          du -sh out relieve-*.zip
+          ls out | wc -l
+
+      - name: Publicar en la versión «relieve»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          . "$RUNNER_TEMP/paso.sh"
+          cat > notas.md <<'EOF'
+          Relieve fino de la Luna para Selenographia (y Lunar Observer), en zonas de 10°×10°.
+
+          - `z064_*.slz` y `z128_*.slz`: 64 y 128 px/grado (unos 470 y 240 m por píxel en el ecuador), cara visible
+            y libración (de 260° a 100° Este, todas las latitudes). Selenographia las baja a demanda, si se lo permitís.
+          - `relieve-064.zip` y `relieve-128.zip`: las mismas zonas en un solo archivo, para instalarlas sin dar red al
+            programa (ver el README).
+          - `global016.slz`: la Luna entera a 16 px/grado (va incluido en el programa).
+          - `zonas.txt`: tamaño y SHA-256 de cada archivo.
+
+          Formato SLZ1 y forma de armarlo: `tools/zones.py`.
+          Fuentes, de dominio público: SLDEM2015 (LOLA + Kaguya TC; Barker et al. 2016) entre ±60° y LOLA GDR
+          (LDEM_128) fuera de esa franja. Créditos: NASA LOLA Team y JAXA SELENE/Kaguya Team.
+          EOF
+          gh release delete relieve --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          paso gh release create relieve --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+              --title "Relieve fino de la Luna (SLDEM2015 + LOLA)" --notes-file notas.md \
+              relieve-064.zip relieve-128.zip out/global016.slz out/zonas.txt
+          ls out/z*.slz | xargs -n 60 sh -c '. "$RUNNER_TEMP/paso.sh"; paso gh release upload relieve --repo "$GITHUB_REPOSITORY" --clobber "$@"' _
