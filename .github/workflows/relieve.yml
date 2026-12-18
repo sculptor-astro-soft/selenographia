@@ -38,17 +38,46 @@ jobs:
 
       - uses: actions/checkout@v4
 
+      # ¿Qué servidores responden desde acá? (imbrium.mit.edu no siempre acepta conexiones de GitHub por https)
+      - name: Probar los servidores
+        run: |
+          for u in http://imbrium.mit.edu/DATA/ https://imbrium.mit.edu/DATA/ \
+                   https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/ \
+                   https://planetarymaps.usgs.gov/mosaic/; do
+              c=$(curl -s -o /dev/null -w '%{http_code}' --connect-timeout 20 --max-time 40 "$u" || true)
+              echo "::notice title=Servidor::$u → $c"
+          done
+
       - name: Bajar SLDEM2015 y LDEM_128 (unos 5 GB)
         run: |
           . "$RUNNER_TEMP/paso.sh"
           mkdir -p "$RUNNER_TEMP/src" && cd "$RUNNER_TEMP/src"
-          S=https://imbrium.mit.edu/DATA/SLDEM2015/GLOBAL/FLOAT_IMG/SLDEM2015_128_60S_60N_000_360_FLOAT
-          L=https://imbrium.mit.edu/DATA/LOLA_GDR/CYLINDRICAL/IMG/LDEM_128
-          for u in $S.LBL $S.IMG $L.LBL $L.IMG; do
-              paso curl -fsSL --retry 8 --retry-delay 20 --retry-all-errors -C - -o "$(basename $u)" "$u"
+          # bajar NOMBRE URL…: la primera fuente que ande; se guarda con el nombre de la etiqueta PDS
+          bajar() {
+              n=$1; shift
+              for u in "$@"; do
+                  echo "== $n ← $u"
+                  if curl -fsSL --connect-timeout 30 --retry 5 --retry-delay 15 --retry-all-errors -C - -o "$n" "$u"; then
+                      echo "::notice title=Bajado::$n ← $u ($(du -h "$n" | cut -f1))"
+                      return 0
+                  fi
+              done
+              echo "::error title=No se pudo bajar::$n"
+              return 1
+          }
+          MIT=imbrium.mit.edu/DATA
+          WU=https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data
+          S=SLDEM2015_128_60S_60N_000_360_FLOAT
+          s=sldem2015_128_60s_60n_000_360_float
+          for x in LBL IMG; do
+              y=$(echo $x | tr A-Z a-z)
+              bajar $S.$x http://$MIT/SLDEM2015/GLOBAL/FLOAT_IMG/$S.$x https://$MIT/SLDEM2015/GLOBAL/FLOAT_IMG/$S.$x \
+                    $WU/sldem2015/global/float_img/$s.$y $WU/sldem2015/global/float_img/$S.$x
+              bajar LDEM_128.$x http://$MIT/LOLA_GDR/CYLINDRICAL/IMG/LDEM_128.$x https://$MIT/LOLA_GDR/CYLINDRICAL/IMG/LDEM_128.$x \
+                    $WU/lola_gdr/cylindrical/img/ldem_128.$y $WU/lola_gdr/cylindrical/img/LDEM_128.$x
           done
           ls -l
-          grep -E 'SAMPLE_TYPE|SAMPLE_BITS|UNIT|SCALING_FACTOR|OFFSET|LINES|LINE_SAMPLES|LATITUDE|LONGITUDE|RESOLUTION|MISSING' *.LBL
+          grep -E 'SAMPLE_TYPE|SAMPLE_BITS|UNIT|SCALING_FACTOR|OFFSET|LINES|LINE_SAMPLES|LATITUDE|LONGITUDE|RESOLUTION|MISSING|\^IMAGE' *.LBL
 
       - name: Zonas
         run: |
