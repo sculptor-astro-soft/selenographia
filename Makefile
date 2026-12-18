@@ -49,7 +49,7 @@ CORE = core/header.o core/image.o core/fits.o core/bmp.o core/load.o core/stats.
        core/slz.o core/relief.o
 CORE += core/sas_compat.o
 
-SRC  = src/moonmap.o src/imgload.o src/session.o src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/about.o src/sculptor_icons.o src/sl_icons.o src/i18n.o src/app.o
+SRC  = src/moonmap.o src/imgload.o src/session.o src/settings.o src/cli.o src/dialogs.o src/splash.o src/app_icon.o src/about.o src/sculptor_icons.o src/sl_icons.o src/i18n.o src/relieve.o src/app.o
 
 all: $(APP) $(MO)
 
