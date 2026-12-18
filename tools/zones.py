@@ -7,6 +7,8 @@ Fuentes (dominio público, PDS / USGS):
   - LOLA GDR (Smith et al. 2010), toda la Luna, 128 px/grado, para fuera de ±60°:
         https://imbrium.mit.edu/DATA/LOLA_GDR/CYLINDRICAL/IMG/LDEM_128.{IMG,LBL}
   Créditos: NASA LOLA Team y JAXA SELENE/Kaguya Team.
+  Los mismos datos están como GeoTIFF en el USGS (planetarymaps.usgs.gov); tools/geotiff2pds.py los pasa a este
+  formato (lo usa la acción, porque imbrium.mit.edu no acepta conexiones desde GitHub).
 
 Uso (se corre una sola vez, lo hace la acción .github/workflows/relieve.yml):
     tools/zones.py SLDEM.LBL LDEM.LBL SALIDA/
@@ -126,7 +128,7 @@ class Source:
         if r0 < 0 or r1 > self.L['lines']:
             raise ValueError('franja %g..%g fuera de %s' % (lat_bottom, lat_top, self.L['img']))
         v = self._raw_m(np.asarray(self.a[r0:r1])) - self.sub
-        bad = ~np.isfinite(v) | (np.abs(v) > 20000)
+        bad = ~np.isfinite(v) | (np.abs(v) > 12000)   # la Luna va de −9,1 a +10,8 km: lo demás es «sin dato»
         if bad.any():
             print('  %d muestras sin dato entre %g° y %g°: se rellenan con la media de la fila'
                   % (int(bad.sum()), lat_bottom, lat_top), file=sys.stderr)
