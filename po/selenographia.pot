@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Selenographia\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/selenographia/"
 "issues\n"
-"POT-Creation-Date: 2026-12-18 18:42-0300\n"
+"POT-Creation-Date: 2026-12-18 19:31-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2220,26 +2220,31 @@ msgstr ""
 msgid "Paquetes de relieve (relieve-*.zip)"
 msgstr ""
 
-#: src/relieve.c:379
+#: src/relieve.c:384
+#, c-format
+msgid "No se pudo abrir %s."
+msgstr ""
+
+#: src/relieve.c:387
 #, c-format
 msgid "%s no es un archivo zip."
 msgstr ""
 
-#: src/relieve.c:382
+#: src/relieve.c:390
 #, c-format
 msgid "Se instalaron %d zonas; %d estaban dañadas y se saltearon."
 msgstr ""
 
-#: src/relieve.c:385
+#: src/relieve.c:393
 #, c-format
 msgid "Se instalaron %d zonas."
 msgstr ""
 
-#: src/relieve.c:396
+#: src/relieve.c:405
 msgid "Relieve fino"
 msgstr ""
 
-#: src/relieve.c:402
+#: src/relieve.c:411
 msgid ""
 "El relieve de toda la Luna (16 px/grado, unos 2 km) viene con el programa. "
 "Para acercarse con sombras y detalle hacen falta las zonas de 64 y 128 px/"
@@ -2247,23 +2252,23 @@ msgid ""
 "demanda, o en un paquete."
 msgstr ""
 
-#: src/relieve.c:409
+#: src/relieve.c:418
 msgid "_Bajar de internet las zonas que hagan falta"
 msgstr ""
 
-#: src/relieve.c:412
+#: src/relieve.c:421
 msgid ""
 "Solo se piden los archivos de las zonas, a GitHub; no se envía nada tuyo."
 msgstr ""
 
-#: src/relieve.c:423
+#: src/relieve.c:432
 #, c-format
 msgid ""
 "Sin red: bajá <b>relieve-064.zip</b> (unos 150 MB) o <b>relieve-128.zip</b> "
 "(unos 600 MB) de <a href=\"%s\">la versión «relieve»</a> e instalalo acá."
 msgstr ""
 
-#: src/relieve.c:434
+#: src/relieve.c:443
 msgid "_Instalar un paquete…"
 msgstr ""
 

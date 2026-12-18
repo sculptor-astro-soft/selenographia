@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Selenographia\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/selenographia/issues\n"
-"POT-Creation-Date: 2026-12-18 18:42-0300\n"
+"POT-Creation-Date: 2026-12-18 19:31-0300\n"
 "PO-Revision-Date: 2026-12-01\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: French\n"
@@ -2336,26 +2336,31 @@ msgstr "Installer un paquet de relief"
 msgid "Paquetes de relieve (relieve-*.zip)"
 msgstr "Paquets de relief (relieve-*.zip)"
 
-#: src/relieve.c:379
+#: src/relieve.c:384
+#, c-format
+msgid "No se pudo abrir %s."
+msgstr "Impossible d'ouvrir %s."
+
+#: src/relieve.c:387
 #, c-format
 msgid "%s no es un archivo zip."
 msgstr "%s n'est pas un fichier zip."
 
-#: src/relieve.c:382
+#: src/relieve.c:390
 #, c-format
 msgid "Se instalaron %d zonas; %d estaban dañadas y se saltearon."
 msgstr "%d zones installées ; %d étaient endommagées et ont été ignorées."
 
-#: src/relieve.c:385
+#: src/relieve.c:393
 #, c-format
 msgid "Se instalaron %d zonas."
 msgstr "%d zones installées."
 
-#: src/relieve.c:396
+#: src/relieve.c:405
 msgid "Relieve fino"
 msgstr "Relief fin"
 
-#: src/relieve.c:402
+#: src/relieve.c:411
 msgid ""
 "El relieve de toda la Luna (16 px/grado, unos 2 km) viene con el programa. "
 "Para acercarse con sombras y detalle hacen falta las zonas de 64 y 128 "
@@ -2367,18 +2372,18 @@ msgstr ""
 " px/degré (environ 500 et 250 m), de SLDEM2015 et LOLA, téléchargées à part "
 ": à la demande, ou en paquet."
 
-#: src/relieve.c:409
+#: src/relieve.c:418
 msgid "_Bajar de internet las zonas que hagan falta"
 msgstr "_Télécharger les zones nécessaires"
 
-#: src/relieve.c:412
+#: src/relieve.c:421
 msgid ""
 "Solo se piden los archivos de las zonas, a GitHub; no se envía nada tuyo."
 msgstr ""
 "Seuls les fichiers des zones sont demandés, à GitHub ; rien de vous n'est "
 "envoyé."
 
-#: src/relieve.c:423
+#: src/relieve.c:432
 #, c-format
 msgid ""
 "Sin red: bajá <b>relieve-064.zip</b> (unos 150 MB) o <b>relieve-128.zip</b> "
@@ -2388,7 +2393,7 @@ msgstr ""
 "<b>relieve-128.zip</b> (environ 600 Mo) depuis <a href=\"%s\">la version « "
 "relieve »</a> et installez-le ici."
 
-#: src/relieve.c:434
+#: src/relieve.c:443
 msgid "_Instalar un paquete…"
 msgstr "_Installer un paquet…"
 
