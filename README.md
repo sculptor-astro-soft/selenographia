@@ -280,7 +280,7 @@ F1 las muestra todas. Las de una letra no actúan mientras se escribe en un camp
 Las zonas también se buscan en `PREFIX/share/selenographia/moon/relieve/` (para instalarlas para todos) y en la
 carpeta de `$SELENOGRAPHIA_RELIEVE`, si está.
 
-**Relieve fino sin dar red al programa:** bajá `relieve-064.zip` (unos 150 MB) o `relieve-128.zip` (unos 600 MB)
+**Relieve fino sin dar red al programa:** bajá `relieve-064.zip` (unos 130 MB) o `relieve-128.zip` (unos 420 MB)
 de la [versión «relieve»](https://github.com/sculptor-astro-soft/selenographia/releases/tag/relieve) e instalalo
 desde Preferencias → *Relieve fino* → *Instalar un paquete*, o descomprimilo a mano:
 

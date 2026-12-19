@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Selenographia\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/selenographia/issues\n"
-"POT-Creation-Date: 2026-12-18 19:31-0300\n"
+"POT-Creation-Date: 2026-12-18 21:24-0300\n"
 "PO-Revision-Date: 2026-12-01\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: English\n"
@@ -2292,11 +2292,11 @@ msgstr "Download the fine relief of this area?"
 
 #: src/relieve.c:186
 msgid ""
-"Para ver las sombras y el relieve en detalle, Selenographia puede bajar de internet las zonas que hagan falta (de medio a tres megabytes cada una), de la versión «relieve» de su repositorio en GitHub. Solo se piden esos archivos: no se envía nada tuyo.\n"
+"Para ver las sombras y el relieve en detalle, Selenographia puede bajar de internet las zonas que hagan falta (de un cuarto a un megabyte y medio cada una), de la versión «relieve» de su repositorio en GitHub. Solo se piden esos archivos: no se envía nada tuyo.\n"
 "\n"
 "Si preferís no darle red al programa, podés instalar el paquete entero desde Preferencias → Relieve fino. Sin las zonas, el mapa usa el relieve de toda la Luna que viene con el programa."
 msgstr ""
-"To show shadows and relief in detail, Selenographia can download the zones it needs from the internet (half a megabyte to three megabytes each), from the «relieve» release of its repository on GitHub. Only those files are requested: nothing of yours is sent.\n"
+"To show shadows and relief in detail, Selenographia can download the zones it needs from the internet (a quarter of a megabyte to a megabyte and a half each), from the «relieve» release of its repository on GitHub. Only those files are requested: nothing of yours is sent.\n"
 "\n"
 "If you prefer not to give the program network access, you can install the whole package from Preferences → Fine relief. Without the zones, the map uses the relief of the whole Moon that comes with the program."
 
@@ -2374,11 +2374,11 @@ msgstr ""
 #: src/relieve.c:432
 #, c-format
 msgid ""
-"Sin red: bajá <b>relieve-064.zip</b> (unos 150 MB) o <b>relieve-128.zip</b> "
-"(unos 600 MB) de <a href=\"%s\">la versión «relieve»</a> e instalalo acá."
+"Sin red: bajá <b>relieve-064.zip</b> (unos 130 MB) o <b>relieve-128.zip</b> "
+"(unos 420 MB) de <a href=\"%s\">la versión «relieve»</a> e instalalo acá."
 msgstr ""
-"Without network access: download <b>relieve-064.zip</b> (about 150 MB) or "
-"<b>relieve-128.zip</b> (about 600 MB) from <a href=\"%s\">the «relieve» "
+"Without network access: download <b>relieve-064.zip</b> (about 130 MB) or "
+"<b>relieve-128.zip</b> (about 420 MB) from <a href=\"%s\">the «relieve» "
 "release</a> and install it here."
 
 #: src/relieve.c:443

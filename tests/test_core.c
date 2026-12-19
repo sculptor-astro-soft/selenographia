@@ -391,9 +391,9 @@ static void test_relief(void)
     free(g);
 }
 
-/* Copernicus con el relieve real (data/moon/relief16.slz, 16 px/grado; se saltea si no está). Con el Sol a 10° sobre
- * la cresta del borde Este, a la mañana, la sombra del borde cae sobre el fondo hacia el Oeste y tiene que medir lo
- * que da la geometría con las alturas del mismo relieve: ΔH/tan(10°), más lo que agrega la curvatura. La
+/* Copernicus con el relieve real (data/moon/relief16.slz, 16 px/grado; se saltea si no está). Con el Sol a 4° sobre
+ * la cresta del borde Este, a la mañana, la sombra del borde cae sobre el fondo hacia el Oeste y tiene que llegar
+ * hasta donde el rayo rasante desde la cresta vuelve a tocar el terreno del mismo relieve, con la curvatura. La
  * profundidad (cresta menos fondo) tiene que estar cerca de los 3,8 km medidos por LOLA, aunque 16 px/grado
  * (1,9 km) la achica un poco. */
 static void test_copernicus(void)
@@ -414,25 +414,32 @@ static void test_copernicus(void)
     for (double km = -25; km <= 25; km += 0.25) floor_h = fmin(floor_h, relief_height(r, lon0 + km / kmdeg, lat, 0));
     double depth = crest - floor_h;
     CHECK(depth > 2600 && depth < 4300, "profundidad de Copernicus %.0f m (LOLA: unos 3800 m)", depth);
-    /* El Sol a 10° sobre el horizonte de la cresta, desde el Este. */
-    double clon = lon0 + ccrest / kmdeg, u[3], b[3];
-    sel(clon + 80, lat, u);
-    double tip = 0;
-    for (double km = 1; km < ccrest + 40; km += 0.25) {
+    /* El Sol a 4° sobre el horizonte de la cresta, desde el Este (a 16 px/grado la pared interna queda en unos 9°:
+     * con el Sol más alto no hace sombra). */
+    const double e = 4.0;
+    double clon = lon0 + ccrest / kmdeg, u[3], b[3], up[3];
+    sel(clon, lat, up);
+    /* El Este local de la cresta, levantado e grados: el Sol de la mañana sobre su horizonte. */
+    const double east[3] = { -sin(clon * M_PI / 180), cos(clon * M_PI / 180), 0 };
+    for (int k = 0; k < 3; k++) u[k] = cos(e * M_PI / 180) * east[k] + sin(e * M_PI / 180) * up[k];
+    double tip = 0, expect = 0;
+    int dark = 0;
+    for (double km = 0.25; km < ccrest + 40; km += 0.25) {
         double lo = clon - km / kmdeg;
         sel(lo, lat, b);
-        if (relief_sunlit(r, b, relief_height(r, lo, lat, 0), u, 0) < 0.5) tip = km;
-        else if (km > 3) break;   /* la primera luz después de la sombra del borde */
+        if (relief_sunlit(r, b, relief_height(r, lo, lat, 0), u, 0) < 0.5) dark = 1;
+        else if (dark) { tip = km; break; }   /* la primera luz después de la sombra del borde */
     }
-    /* Lo esperado: donde el rayo rasante desde la cresta toca el terreno, con la curvatura. */
-    double expect = 0;
-    for (double km = 1; km < ccrest + 40; km += 0.25) {
-        double ray = crest / 1000.0 - km * tan(10 * M_PI / 180) - km * km / (2 * SL_MOON_RADIUS_KM);
-        if (relief_height(r, clon - km / kmdeg, lat, 0) / 1000.0 >= ray) { expect = km; break; }
+    /* Lo esperado: donde el rayo rasante desde la cresta vuelve a tocar el terreno, con la curvatura. */
+    dark = 0;
+    for (double km = 0.25; km < ccrest + 40; km += 0.25) {
+        double ray = crest / 1000.0 - km * tan(e * M_PI / 180) + km * km / (2 * SL_MOON_RADIUS_KM);   /* la superficie se curva hacia abajo */
+        if (relief_height(r, clon - km / kmdeg, lat, 0) / 1000.0 < ray) dark = 1;
+        else if (dark) { expect = km; break; }
     }
-    printf("Copernicus: cresta Este a %.1f km del centro, %.0f m sobre el fondo; con el Sol a 10° la sombra mide %.1f km "
-           "(la geometría: %.1f km)\n", ccrest, depth, tip, expect);
-    CHECK(expect > 0 && fabs(tip - expect) <= 2.5, "sombra del borde de Copernicus %.1f km, se esperaba %.1f ± 2.5", tip,
+    printf("Copernicus: cresta Este a %.1f km del centro, %.0f m sobre el fondo; con el Sol a %.0f° la sombra llega a "
+           "%.1f km de la cresta (la geometría: %.1f km)\n", ccrest, depth, e, tip, expect);
+    CHECK(expect > 10 && fabs(tip - expect) <= 2.0, "sombra del borde de Copernicus %.1f km, se esperaba %.1f ± 2", tip,
           expect);
     relief_free(r);
 }

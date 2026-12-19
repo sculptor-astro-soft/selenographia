@@ -184,7 +184,7 @@ static int ask_permission(App *a)
     gtk_message_dialog_format_secondary_text(
         GTK_MESSAGE_DIALOG(d), "%s",
         _("Para ver las sombras y el relieve en detalle, Selenographia puede bajar de internet las zonas que hagan "
-          "falta (de medio a tres megabytes cada una), de la versión «relieve» de su repositorio en GitHub. Solo se "
+          "falta (de un cuarto a un megabyte y medio cada una), de la versión «relieve» de su repositorio en GitHub. Solo se "
           "piden esos archivos: no se envía nada tuyo.\n\n"
           "Si preferís no darle red al programa, podés instalar el paquete entero desde Preferencias → Relieve fino. "
           "Sin las zonas, el mapa usa el relieve de toda la Luna que viene con el programa."));
@@ -429,8 +429,8 @@ void relieve_dialog(App *a)
     status_text(status);
     gtk_box_pack_start(GTK_BOX(box), status, FALSE, FALSE, 4);
     GtkWidget *pk = gtk_label_new(NULL);
-    char *mk = g_markup_printf_escaped(_("Sin red: bajá <b>relieve-064.zip</b> (unos 150 MB) o <b>relieve-128.zip</b> "
-                                         "(unos 600 MB) de <a href=\"%s\">la versión «relieve»</a> e instalalo acá."),
+    char *mk = g_markup_printf_escaped(_("Sin red: bajá <b>relieve-064.zip</b> (unos 130 MB) o <b>relieve-128.zip</b> "
+                                         "(unos 420 MB) de <a href=\"%s\">la versión «relieve»</a> e instalalo acá."),
                                        RELIEVE_PAGE);
     gtk_label_set_markup(GTK_LABEL(pk), mk);
     g_free(mk);

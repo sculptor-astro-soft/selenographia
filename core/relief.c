@@ -321,7 +321,7 @@ double relief_sunlit(const Relief *r, const double b[3], double h0, const double
         if (io > 359) io = 359;
         double above = q - (R_KM + r->cellmax[ia][io] / 1000.0);
         if (above > 0 && rising > 0) s += fmin(12.0, fmax(s * 0.25, above * 0.5));
-        else s = fmax(s * 1.05, s + ds0);
+        else s += fmin(fmax(s * 0.05, ds0), 1.0 / relief_ppd(l) * D2R_ * R_KM);   /* nunca más de un píxel del nivel */
     }
     double f = (best + RL_SUN_SEMIDIAM) / (2 * RL_SUN_SEMIDIAM);
     if (f <= 0) return 0;
