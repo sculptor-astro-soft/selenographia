@@ -55,6 +55,13 @@ typedef struct {
     int    filling;
     char   rc_default[8][512];
     int    n_rc_default;
+    int    relief_asked;    /* ya se preguntó si bajar el relieve fino */
+    /* Comparar una imagen ubicada con la Luna calculada a la misma hora: 0 no, 1 encima, 2 lado a lado. */
+    int    compare;
+    double compare_alpha;   /* opacidad de la Luna calculada encima */
+    GtkWidget *cmp_combo, *cmp_scale;
+    cairo_surface_t *cmp_surf;
+    double cmp_key[12];
 } App;
 
 /* dialogs.c */
@@ -70,6 +77,10 @@ void sl_about_dialog(App *a);
 void sl_note_dialog(App *a);
 /* ¿Qué formación es? suggest: índices sugeridos (cerca del clic), o NULL. Devuelve el índice o −1. */
 int  sl_feature_dialog(App *a, const int *suggest, int nsuggest);
+
+/* relieve.c: las zonas de relieve fino (bajarlas con permiso o instalar un paquete) */
+void relieve_after_draw(App *a);         /* después de un dibujo completo del mapa */
+void relieve_dialog(App *a);
 
 /* app.c */
 void app_open_obs(App *a, const char *dir);

@@ -19,6 +19,7 @@ typedef struct {
     int    realistic;       /* 1: mosaico LRO; 0: la Luna esquemática */
     int    group_by;        /* fichas: 0 fecha, 1 instrumento, 2 colongitud */
     double tonight_min_km, tonight_max_alt;
+    int    relief_net;      /* relieve fino: 0 preguntar, 1 bajar las zonas que falten, 2 no usar la red */
 } Settings;
 
 void settings_default(Settings *s);

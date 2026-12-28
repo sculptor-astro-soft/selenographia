@@ -1,0 +1,135 @@
+# El relieve fino de la Luna: lee SLDEM2015 y LOLA del USGS (GeoTIFF) a 128 px/grado, los corta en zonas de
+# 10°×10° con tools/zones.py y publica todo en la versión «relieve» (se rehace cada vez). Corre cuando cambia
+# zones.py o este archivo, o a mano. Los datos son de dominio público (NASA LOLA Team, JAXA SELENE/Kaguya Team).
+
+name: Relieve
+
+on:
+  push:
+    paths: ['tools/zones.py', 'tools/geotiff2pds.py', '.github/workflows/relieve.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: relieve
+  cancel-in-progress: true
+
+jobs:
+  zonas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      # paso: corre una orden y, si falla, deja sus últimas líneas como anotación de error
+      - name: Ayuda para los pasos
+        run: |
+          cat > "$RUNNER_TEMP/paso.sh" <<'EOF'
+          paso() {
+              if "$@" > "$RUNNER_TEMP/paso.log" 2>&1; then r=0; else r=$?; fi
+              cat "$RUNNER_TEMP/paso.log"
+              if [ $r -ne 0 ]; then
+                  m=$(tail -n 40 "$RUNNER_TEMP/paso.log" | sed -e 's/%/%25/g' -e 's/\r//g' | awk 'BEGIN{ORS="%0A"}{print}')
+                  echo "::error title=Falló: $*::$m"
+              fi
+              return $r
+          }
+          EOF
+
+      - uses: actions/checkout@v4
+
+      # imbrium.mit.edu y el PDS de wustl no aceptan conexiones desde GitHub; el USGS sí, y tiene los mismos relieves
+      # como GeoTIFF. GDAL los lee del servidor (/vsicurl/) y los reduce a 128 px/grado.
+      - name: Herramientas y espacio
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gdal-bin python3-gdal python3-numpy aria2
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost
+          sudo docker image prune --all --force > /dev/null 2>&1 || true
+          df -h / | tail -1 | awk '{print "::notice title=Disco::" $4 " libres"}'
+
+      - name: Buscar los GeoTIFF del USGS
+        id: urls
+        run: |
+          M=https://planetarymaps.usgs.gov/mosaic
+          # elegir VARIABLE URL…: la primera que responde 200
+          elegir() {
+              var=$1; shift
+              for u in "$@"; do
+                  c=$(curl -sIL -o /dev/null -w '%{http_code}' --connect-timeout 20 --max-time 60 "$u" || true)
+                  echo "::notice title=Probado::$u → $c"
+                  if [ "$c" = 200 ]; then eval "$var=\$u"; return 0; fi
+              done
+          }
+          S= L=
+          elegir S $M/LolaKaguya_Topo/Lunar_LRO_LOLAKaguya_DEMmerge_60N60S_512ppd.tif \
+                   $M/Lunar_LRO_LOLAKaguya_DEMmerge_60N60S_512ppd.tif
+          elegir L $M/Lunar_LRO_LOLA_Global_LDEM_118m_Mar2014.tif \
+                   $M/LolaKaguya_Topo/Lunar_LRO_LOLA_Global_LDEM_118m_Mar2014.tif
+          [ -n "$S" ] && [ -n "$L" ] || { echo "::error title=No están los GeoTIFF::SLDEM='$S' LOLA='$L'"; exit 1; }
+          echo "sldem=$S" >> "$GITHUB_OUTPUT"
+          echo "lola=$L" >> "$GITHUB_OUTPUT"
+
+      # Cada GeoTIFF se baja entero con 16 conexiones (leerlo remoto por pedazos era muy lento), se reduce a 128 px/grado
+      # y se borra antes de bajar el otro: SLDEM ocupa unos 22 GB y LOLA unos 8.
+      - name: SLDEM2015 y LOLA a 128 px/grado
+        run: |
+          . "$RUNNER_TEMP/paso.sh"
+          D=/mnt/relieve
+          sudo mkdir -p $D && sudo chown "$USER" $D
+          df -h / /mnt | tail -2 | awk '{print "::notice title=Disco " $6 "::" $4 " libres"}'
+          mkdir -p "$RUNNER_TEMP/src"
+          uno() {   # uno NOMBRE URL
+              t0=$(date +%s)
+              paso aria2c -q -x16 -s16 -k16M --file-allocation=none --max-tries=10 --retry-wait=10 -d $D -o $1.tif "$2"
+              t1=$(date +%s)
+              echo "::notice title=$1::bajado $(du -h $D/$1.tif | cut -f1) en $(( (t1 - t0) / 60 )) min"
+              paso python3 tools/geotiff2pds.py $D/$1.tif 128 "$RUNNER_TEMP/src/$1.LBL"
+              grep -E 'px/grado|vistas' "$RUNNER_TEMP/paso.log" | sed "s/^/::notice title=$1::/"
+              echo "::notice title=$1::reducido en $(( ($(date +%s) - t1) / 60 )) min"
+              rm -f $D/$1.tif
+          }
+          uno SLDEM "${{ steps.urls.outputs.sldem }}"
+          uno LDEM "${{ steps.urls.outputs.lola }}"
+          ls -l "$RUNNER_TEMP/src"
+
+      - name: Zonas
+        run: |
+          . "$RUNNER_TEMP/paso.sh"
+          S="$RUNNER_TEMP/src"
+          paso python3 tools/zones.py "$S/SLDEM.LBL" "$S/LDEM.LBL" out
+          grep -E 'px/°|sin dato' "$RUNNER_TEMP/paso.log" | sed 's/^/::notice title=zones.py::/' | head -20
+          rm -f "$S"/*.IMG
+          cd out
+          zip -q -0 ../relieve-064.zip z064_*.slz
+          zip -q -0 ../relieve-128.zip z128_*.slz
+          cd ..
+          python3 tools/zones.py --check out/global016.slz
+          python3 tools/zones.py --check out/z128_S10_340.slz
+          du -sh out relieve-*.zip
+          ls out | wc -l
+
+      - name: Publicar en la versión «relieve»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          . "$RUNNER_TEMP/paso.sh"
+          cat > notas.md <<'EOF'
+          Relieve fino de la Luna para Selenographia (y Lunar Observer), en zonas de 10°×10°.
+
+          - `z064_*.slz` y `z128_*.slz`: 64 y 128 px/grado (unos 470 y 240 m por píxel en el ecuador), cara visible
+            y libración (de 260° a 100° Este, todas las latitudes). Selenographia las baja a demanda, si se lo permitís.
+          - `relieve-064.zip` y `relieve-128.zip`: las mismas zonas en un solo archivo, para instalarlas sin dar red al
+            programa (ver el README).
+          - `global016.slz`: la Luna entera a 16 px/grado (va incluido en el programa).
+          - `zonas.txt`: tamaño y SHA-256 de cada archivo.
+
+          Formato SLZ1 y forma de armarlo: `tools/zones.py`.
+          Fuentes, de dominio público: SLDEM2015 (LOLA + Kaguya TC; Barker et al. 2016) entre ±60° y LOLA GDR
+          (LDEM_128) fuera de esa franja. Créditos: NASA LOLA Team y JAXA SELENE/Kaguya Team.
+          EOF
+          gh release delete relieve --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
+          paso gh release create relieve --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+              --title "Relieve fino de la Luna (SLDEM2015 + LOLA)" --notes-file notas.md \
+              relieve-064.zip relieve-128.zip out/global016.slz out/zonas.txt
+          ls out/z*.slz | xargs -n 60 sh -c '. "$RUNNER_TEMP/paso.sh"; paso gh release upload relieve --repo "$GITHUB_REPOSITORY" --clobber "$@"' _

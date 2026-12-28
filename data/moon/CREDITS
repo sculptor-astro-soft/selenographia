@@ -12,9 +12,18 @@ albedo.jpg (4096×2048, gris)
     y pasado a gris (0.30 R + 0.59 G + 0.11 B), JPEG calidad 85.
     Imágenes de la NASA: dominio público en los Estados Unidos.
 
+relief16.slz (5760×2880, 16 px/grado, alturas int16 en metros sobre 1737,4 km)
+    El relieve de toda la Luna para el mapa y las sombras (core/relief.c). Entre ±60°, SLDEM2015 (LOLA + Kaguya TC;
+    M. K. Barker et al., Icarus 273, 346–355, 2016); fuera, LOLA GDR (LDEM, D. E. Smith et al. 2010). Leídos de los
+    GeoTIFF del USGS Astrogeology (planetarymaps.usgs.gov: LolaKaguya_Topo/Lunar_LRO_LOLAKaguya_DEMmerge_60N60S_512ppd.tif
+    y Lunar_LRO_LOLA_Global_LDEM_118m_Mar2014.tif), promediados a 128 px/grado con tools/geotiff2pds.py y a 16 con
+    tools/zones.py, en la acción relieve.yml (es el global016.slz de la versión «relieve»; SHA-256 f296eabb900cd1a38064…).
+    Créditos: NASA LOLA Team y JAXA SELENE/Kaguya Team. Dominio público.
+    Las zonas de 64 y 128 px/grado salen de lo mismo y van aparte, en la versión «relieve» del repositorio.
+
 relief.jpg (1024×512, 8 bits)
     Elevación del LOLA (Lunar Orbiter Laser Altimeter, NASA/GSFC), ldem_3_8bit.jpg del mismo
     CGI Moon Kit (SHA-256 6d93f887e7d8bedfe35a…). Se usa solo para inclinar la normal y dar
-    relieve cerca del terminador.
+    relieve cerca del terminador. Queda para cuando falta relief16.slz.
 
-Las dos en proyección cilíndrica: longitud −180° a la izquierda, 0° al centro, norte arriba.
+albedo.jpg y relief.jpg en proyección cilíndrica: longitud −180° a la izquierda, 0° al centro, norte arriba.
