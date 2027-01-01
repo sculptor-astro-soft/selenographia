@@ -67,24 +67,17 @@ primeros años de facultad. Está escrita en C con GTK2 y Cairo, sin otras depen
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/selenographia-win7-setup.exe) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://sculptor-astro.net/escritorio/selenographia.html) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh selenographia`) o [compilando](#gnulinux) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
 ### Windows 7, 8, 8.1, 10 y 11
 
-Windows 7 en adelante (7, 8, 8.1, 10 y 11). Es un programa de 32 bits: anda también en los Windows de 64.
-
-- **[Instalador](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/selenographia-win7-setup.exe)**:
-  instala en `Archivos de programa\Sculptor Observatorium\Selenographia`, con el acceso en el menú Inicio (carpeta
-  «Sculptor Observatorium») y, si se quiere, en el escritorio. El instalador sale en el idioma de Windows (español,
-  inglés, francés o portugués).
-- **[Zip portable](https://github.com/sculptor-astro-soft/selenographia/releases/download/windows/selenographia-win7-i686.zip)**:
-  sin instalar nada; se descomprime en cualquier lugar (también un pendrive) y se abre `bin\selenographia.exe`.
-
-Los dos salen de la [versión «windows»](https://github.com/sculptor-astro-soft/selenographia/releases/tag/windows),
-que se arma sola con cada cambio en `main` (la acción [`windows.yml`](.github/workflows/windows.yml)). Como el
-programa no está firmado, Windows puede avisar al abrir el instalador: «Más información» → «Ejecutar de todas formas».
+El instalador y la versión portable para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11, de 32 bits; anda también en
+los de 64) se consiguen en la [página de Selenographia](https://sculptor-astro.net/escritorio/selenographia.html),
+junto con el instalador de toda la suite. Instala en `Archivos de programa\Sculptor Observatorium\Selenographia`, con
+acceso en el menú Inicio (carpeta «Sculptor Observatorium»), y se desinstala desde **Agregar o quitar programas**.
+Como no está firmado, Windows puede avisar al abrir el instalador: «Más información» → «Ejecutar de todas formas».
 
 **Desinstalar:** desde «Agregar o quitar programas» (o «Aplicaciones» en Windows 10 y 11). Borra solo Selenographia
 y después pregunta si se borran también tus archivos (`%LOCALAPPDATA%\selenographia`); por omisión se conservan.
@@ -101,9 +94,6 @@ sh windows/build-deps.sh                                # la pila, una sola vez
 sh windows/make-app.sh selenographia ../selenographia   # el zip: windows/build/i686/selenographia-win7-i686.zip
 sh ../selenographia/windows/make-installer.sh windows/build/i686/selenographia-win7-i686
 ```
-
-Para instalar varias apps de una vez, el instalador de toda la suite (se eligen cuáles):
-[**SculptorObservatorium-win7-setup.exe**](https://github.com/sculptor-astro-soft/observatorium/releases/download/windows/SculptorObservatorium-win7-setup.exe).
 
 ### Con la suite
 
