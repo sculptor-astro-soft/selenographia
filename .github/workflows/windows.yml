@@ -1,6 +1,8 @@
-# Selenographia para Windows: con cada cambio en main se arma el zip portable y el instalador, y se publican en
-# la versión «windows» del repositorio (se reemplaza cada vez: siempre es la última de main). En un PR se arman
-# igual, para ver que compila, y quedan como artefactos de la acción, sin publicar.
+# Selenographia para Windows: con cada cambio en main y en cada PR se compilan el zip portable y el instalador,
+# y se corren las pruebas con Wine, solo para comprobar que no se rompe. No se publica nada: ni versión
+# «windows» ni artefactos. Los instaladores que se distribuyen se arman y se guardan en el repositorio privado
+# sculptor-astro-soft/windows-builds y se venden desde el sitio; el Makefile y el script NSIS siguen acá, porque
+# son parte del código fuente (GPL v3).
 #
 # Todo se compila en Linux con MinGW-w64, con la pila de GTK2 para Windows 7 de observatorium/windows
 # (build-deps.sh tarda unos 10 minutos la primera vez; después queda en la caché de la acción).
@@ -15,7 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: windows-${{ github.ref }}
@@ -97,38 +99,5 @@ jobs:
         run: |
           . "$RUNNER_TEMP/paso.sh"
           DIR=observatorium/windows/build/i686/$APP-win7-i686
-          paso sh app/windows/make-installer.sh "$DIR" "$PWD/$APP-win7-setup.exe"
-          cp "$DIR.zip" "$APP-win7-i686.zip"
-          sha256sum "$APP-win7-setup.exe" "$APP-win7-i686.zip" > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-
-      - name: Guardar como artefactos
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ env.NAME }}-windows
-          path: |
-            ${{ env.APP }}-win7-setup.exe
-            ${{ env.APP }}-win7-i686.zip
-            SHA256SUMS.txt
-
-      - name: Publicar en la versión «windows»
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          VERSION=$(sed -n 's/^#define SL_VERSION "\(.*\)"/\1/p' app/src/version.h)
-          SHORT=$(echo "$GITHUB_SHA" | cut -c1-7)
-          cat > notas.md <<EOF
-          $NAME $VERSION para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11; 32 bits, anda también en los de 64).
-          Se arma sola con cada cambio en \`main\`: esta es la de \`$SHORT\`.
-
-          - **$APP-win7-setup.exe**: instala en «Archivos de programa\\Sculptor Observatorium\\$NAME», con el
-            acceso en el menú Inicio. Se desinstala desde «Agregar o quitar programas».
-          - **$APP-win7-i686.zip**: sin instalar; se descomprime y se abre \`bin\\$APP.exe\`.
-
-          Windows puede avisar que el programa no está firmado: «Más información» → «Ejecutar de todas formas».
-          EOF
-          gh release delete windows --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes || true
-          gh release create windows --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "$NAME para Windows (última de main)" --notes-file notas.md \
-            "$APP-win7-setup.exe" "$APP-win7-i686.zip" SHA256SUMS.txt
+          paso sh app/windows/make-installer.sh "$DIR" "$RUNNER_TEMP/$APP-win7-setup.exe"
+          ls -l "$RUNNER_TEMP/$APP-win7-setup.exe" "$DIR.zip"
