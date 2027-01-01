@@ -67,24 +67,26 @@ primeros años de facultad. Está escrita en C con GTK2 y Cairo, sin otras depen
 
 | Sistema | Cómo |
 |---|---|
-| **Windows** 7, 8, 8.1, 10 y 11 | [**Bajar el instalador**](https://sculptor-astro.net/escritorio/selenographia.html) y abrirlo ([más abajo](#windows-7-8-81-10-y-11)) |
+| **Windows** 7, 8, 8.1, 10 y 11 | el instalador se consigue en [sculptor-astro.net](https://sculptor-astro.net), o se [compila desde el código](#windows-7-8-81-10-y-11) |
 | **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [con la suite](#con-la-suite) (`./install.sh selenographia`) o [compilando](#gnulinux) |
 | **BSD**: FreeBSD (y GhostBSD), NetBSD | [con la suite](#con-la-suite) o [compilando con `gmake`](#bsd) |
 
 ### Windows 7, 8, 8.1, 10 y 11
 
-El instalador y la versión portable para **Windows 7 en adelante** (7, 8, 8.1, 10 y 11, de 32 bits; anda también en
-los de 64) se consiguen en la [página de Selenographia](https://sculptor-astro.net/escritorio/selenographia.html),
-junto con el instalador de toda la suite. Instala en `Archivos de programa\Sculptor Observatorium\Selenographia`, con
-acceso en el menú Inicio (carpeta «Sculptor Observatorium»), y se desinstala desde **Agregar o quitar programas**.
-Como no está firmado, Windows puede avisar al abrir el instalador: «Más información» → «Ejecutar de todas formas».
+Windows 7 en adelante (7, 8, 8.1, 10 y 11). Es un programa de 32 bits: anda también en los Windows de 64.
+
+El **instalador** se vende en [sculptor-astro.net](https://sculptor-astro.net); no se publica en este
+repositorio. Instala en `Archivos de programa\Sculptor Observatorium\Selenographia`, con el acceso en el menú Inicio
+(carpeta «Sculptor Observatorium») y, si se quiere, en el escritorio, y sale en el idioma de Windows (español,
+inglés, francés o portugués). Como el programa no está firmado, Windows puede avisar al abrirlo: «Más información» →
+«Ejecutar de todas formas».
 
 **Desinstalar:** desde «Agregar o quitar programas» (o «Aplicaciones» en Windows 10 y 11). Borra solo Selenographia
 y después pregunta si se borran también tus archivos (`%LOCALAPPDATA%\selenographia`); por omisión se conservan.
-Nunca toca `%LOCALAPPDATA%\sculptor-astro-soft`, el idioma que comparten las apps de la suite. El zip portable se
-borra borrando la carpeta.
+Nunca toca `%LOCALAPPDATA%\sculptor-astro-soft`, el idioma que comparten las apps de la suite. El zip portable
+(si se armó desde el código) se borra borrando la carpeta.
 
-**Armarlo desde Linux**, con MinGW-w64 y la pila de GTK2 para Windows 7 de
+**Compilarlo desde el código**, en Linux, con MinGW-w64 y la pila de GTK2 para Windows 7 de
 [observatorium/windows](https://github.com/sculptor-astro-soft/observatorium/tree/main/windows) (`apt install nsis`
 para el instalador):
 
@@ -94,6 +96,12 @@ sh windows/build-deps.sh                                # la pila, una sola vez
 sh windows/make-app.sh selenographia ../selenographia   # el zip: windows/build/i686/selenographia-win7-i686.zip
 sh ../selenographia/windows/make-installer.sh windows/build/i686/selenographia-win7-i686
 ```
+
+La acción [`windows.yml`](.github/workflows/windows.yml) hace lo mismo con cada cambio, y corre las pruebas con
+Wine, para comprobar que la versión de Windows sigue compilando; no publica nada.
+
+Para instalar varias apps de una vez está el instalador de toda la suite, también en
+[sculptor-astro.net](https://sculptor-astro.net).
 
 ### Con la suite
 
