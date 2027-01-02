@@ -1,0 +1,64 @@
+# Selenographia user guide
+
+## Overview
+
+Selenographia shows the Moon as it appears from the observer's site at the chosen time, with its phase, libration and the lighting of its relief, and it keeps a record of lunar observations with their images and drawings. All computations are done in the program and need no connection.
+
+Before starting, the observing site should be set in **Preferences → Preferences**, since libration and apparent size depend on the observer's position.
+
+## The Moon map
+
+The **Map** view (key `1`) shows the Moon at the given time. `H` sets it to the current time; `[` and `]` move it by one hour, and `{` and `}` by one day.
+
+The **Map** menu controls what is drawn: the selenographic grid (`G`), the terminator (`T`), crater outlines (`K`) and names (`B`). **Realistic Moon (LRO)** (`R`) switches between the photographic mosaic and a schematic rendering, lighter and better suited to printing.
+
+Official names appear as the map is enlarged. Features near the terminator, with long shadows, are highlighted in gold.
+
+To match the eyepiece view, `S` puts south up and `E` flips the map east to west, as a star diagonal does.
+
+## Search and tonight's list
+
+`/` opens the search by name. When a feature is chosen, the map centres on it and the bottom of the window shows its type, diameter, coordinates, the Sun's altitude over it and the dates of its next sunrise and sunset. Those dates make it possible to repeat an observation under the same lighting.
+
+The list of features to observe gathers those with a low Sun at that moment, sorted by decreasing solar altitude.
+
+## Fine relief
+
+In **Preferences → Fine relief**, zones of more detailed relief can be downloaded or installed from a package. With them, when enlarging near the terminator, the shadows cast by rims and peaks are computed. The program downloads those zones only with the user's permission.
+
+## Observations
+
+**File → New observation** (`N`) creates an observation with its date and time, instrument, site, seeing, transparency and notes. The data can be changed later in **Observation → Observation data**. Instruments are defined in **Observation → Instruments**.
+
+Images are added with **File → Import images** (`I`) and eyepiece drawings with **Import drawings** (`D`). FITS, PNG, JPG, TIFF and BMP are accepted. The **Image** view (key `2`) shows the current image; `Tab` and `Shift+Tab` move through them.
+
+## Placing an image on the Moon
+
+For the program to identify the features in an image, the image must be placed on the Moon. There are two procedures:
+
+- **By the limb** (`L`): the program detects the edge of the disc. This is the right procedure when the scale of the instrument is known.
+- **By features** (`M`): click on a known feature and choose its name. Two features place the image; three or more also detect whether it is mirrored. This is the right procedure for drawings and for images taken with a phone at the eyepiece.
+
+The right button removes the nearest mark. Once the image is placed, the names of the features are shown on it, and the selenographic coordinates and the Sun's altitude are shown under the pointer.
+
+`X` compares the image with the Moon computed for the same time, overlaid or side by side, which helps to recognise small craters.
+
+## Sealing and notes
+
+`C` seals the observation. A sealed observation cannot be changed; only notes can be added (`A`), each with its date. Observation cards can be grouped by date, instrument or colongitude.
+
+## Display
+
+`V` or `F12` turn on red night vision; `P` or `F11` full screen. `+`, `−` and the mouse wheel change the magnification, `0` shows the whole Moon and the arrow keys move the view. `Esc` leaves marking mode or full screen.
+
+## Keys
+
+`F1` shows the full list of keys. Single-letter keys have no effect while text is being typed in a field.
+
+## Location of files
+
+Observations are stored in the user's folder: on GNU/Linux and BSD, in `~/.local/share/selenographia`; on Windows, in `%LOCALAPPDATA%\selenographia`. The language and the observer profile are shared by all the programs of the suite.
+
+## Reporting problems
+
+The program is in alpha. Errors or unusual results can be reported to info@sculptor-astro.net or in the GitHub repository, with a description of the problem and, if possible, the image that caused it.

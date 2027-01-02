@@ -1,0 +1,64 @@
+# Guia de uso do Selenographia
+
+## Apresentação
+
+O Selenographia mostra a Lua tal como se apresenta a partir do local do observador no momento escolhido, com sua fase, sua libração e a iluminação do relevo, e permite registrar observações lunares com suas imagens e desenhos. Todos os cálculos são feitos pelo programa e não exigem conexão.
+
+Antes de começar, convém indicar o local de observação em **Preferências → Preferências**, pois a libração e o tamanho aparente dependem da posição do observador.
+
+## O mapa da Lua
+
+A vista **Mapa** (tecla `1`) mostra a Lua na hora indicada. A tecla `H` a leva para a hora atual; `[` e `]` a deslocam uma hora, e `{` e `}` um dia.
+
+O menu **Mapa** controla o que é desenhado: a grade selenográfica (`G`), o terminador (`T`), os contornos das crateras (`K`) e os nomes (`B`). A opção **Lua realista (LRO)** (`R`) alterna entre o mosaico fotográfico e uma representação esquemática, mais leve e mais adequada para impressão.
+
+Os nomes oficiais aparecem à medida que o mapa é ampliado. As formações próximas ao terminador, com sombras longas, são destacadas em dourado.
+
+Para reproduzir a vista da ocular, `S` coloca o sul em cima e `E` inverte o mapa no sentido leste-oeste, como faz um espelho diagonal.
+
+## Busca e lista desta noite
+
+A tecla `/` abre a busca por nome. Ao escolher uma formação, o mapa se centra nela e a parte inferior da janela mostra seu tipo, diâmetro, coordenadas, a altura do Sol sobre ela e as datas do próximo nascer e pôr do Sol. Essas datas permitem repetir uma observação com a mesma iluminação.
+
+A lista de formações para observar reúne as que têm o Sol baixo naquele momento, ordenadas da maior para a menor altura solar.
+
+## Relevo fino
+
+Em **Preferências → Relevo fino** podem ser baixadas, ou instaladas a partir de um pacote, zonas de relevo mais detalhado. Com elas, ao ampliar perto do terminador, são calculadas as sombras projetadas de bordas e picos. O programa só baixa essas zonas com a autorização do usuário.
+
+## Observações
+
+O comando **Arquivo → Nova observação** (`N`) cria uma observação com data e hora, instrumento, local, seeing, transparência e notas. Os dados podem ser alterados depois em **Observação → Dados da observação**. Os instrumentos são definidos em **Observação → Instrumentos**.
+
+As imagens são incorporadas com **Arquivo → Importar imagens** (`I`) e os desenhos feitos na ocular com **Importar desenhos** (`D`). São aceitos os formatos FITS, PNG, JPG, TIFF e BMP. A vista **Imagem** (tecla `2`) mostra a imagem atual; `Tab` e `Shift+Tab` permitem percorrê-las.
+
+## Posicionamento de uma imagem sobre a Lua
+
+Para que o programa identifique as formações de uma imagem, ela deve ser posicionada sobre a Lua. Há dois procedimentos:
+
+- **Pelo limbo** (`L`): o programa detecta a borda do disco. É o procedimento adequado quando a escala do instrumento é conhecida.
+- **Por formações** (`M`): clica-se sobre uma formação conhecida e escolhe-se seu nome. Duas formações posicionam a imagem; com três ou mais detecta-se também se ela está invertida. É o procedimento adequado para desenhos e para imagens feitas com o celular na ocular.
+
+O botão direito apaga a marca mais próxima. Uma vez posicionada a imagem, os nomes das formações aparecem sobre ela, e sob o cursor aparecem as coordenadas selenográficas e a altura do Sol.
+
+A tecla `X` compara a imagem com a Lua calculada para a mesma hora, sobreposta ou lado a lado, o que facilita reconhecer crateras pequenas.
+
+## Selagem e notas
+
+A tecla `C` sela a observação. Uma observação selada não admite alterações; apenas notas podem ser acrescentadas (`A`), cada uma com sua data. As fichas das observações podem ser agrupadas por data, instrumento ou colongitude.
+
+## Visualização
+
+`V` ou `F12` ativam a visão noturna em vermelho; `P` ou `F11` a tela cheia. `+`, `−` e a roda do mouse alteram a ampliação, `0` mostra a Lua inteira e as setas deslocam a vista. `Esc` sai do modo de marcação ou da tela cheia.
+
+## Teclas
+
+A tecla `F1` mostra a lista completa de teclas. As teclas de uma só letra não têm efeito durante a digitação em um campo de texto.
+
+## Localização dos arquivos
+
+As observações são guardadas na pasta do usuário: no GNU/Linux e no BSD, em `~/.local/share/selenographia`; no Windows, em `%LOCALAPPDATA%\selenographia`. O idioma e o perfil do observador são comuns a todos os programas da suíte.
+
+## Comunicação de problemas
+
+O programa está em versão alfa. Erros ou resultados anômalos podem ser comunicados a info@sculptor-astro.net ou no repositório do GitHub, com uma descrição do problema e, se possível, a imagem que o causou.

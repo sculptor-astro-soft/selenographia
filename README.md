@@ -61,6 +61,7 @@ primeros años de facultad. Está escrita en C con GTK2 y Cairo, sin otras depen
   y las sombras, **encima** (con un deslizador de opacidad) o **lado a lado**, para reconocer cráteres chicos y
   ver hasta dónde llegó el apilado.
 - **Una tecla por control** (F1 las lista), **visión nocturna** (V o F12), **pantalla completa** (P o F11).
+- **Guía de uso** en el menú Ayuda, en los cuatro idiomas. El texto está en `docs/ayuda/` y entra en el programa al compilar (`tools/make_help.sh`).
 - Español, inglés, francés y portugués (Preferencias → Idioma, el mismo para todas las apps de la familia).
 
 ## Instalar

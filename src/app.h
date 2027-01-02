@@ -73,6 +73,7 @@ int  sl_new_obs_dialog(App *a);           /* 1 si se creó y abrió */
 void sl_obs_dialog(App *a);               /* datos de la observación abierta */
 void sl_prefs_dialog(App *a);
 void sl_keys_dialog(App *a);
+void sl_help_dialog(App *a);
 void sl_about_dialog(App *a);
 void sl_note_dialog(App *a);
 /* ¿Qué formación es? suggest: índices sugeridos (cerca del clic), o NULL. Devuelve el índice o −1. */
