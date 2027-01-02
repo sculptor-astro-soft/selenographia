@@ -1309,6 +1309,7 @@ static void act_note(GtkAction *x, App *a) { (void)x; sl_note_dialog(a); }
 static void act_prefs(GtkAction *x, App *a) { (void)x; sl_prefs_dialog(a); }
 static void act_relief(GtkAction *x, App *a) { (void)x; relieve_dialog(a); }
 static void act_keys(GtkAction *x, App *a) { (void)x; sl_keys_dialog(a); }
+static void act_guide(GtkAction *x, App *a) { (void)x; sl_help_dialog(a); }
 static void act_about(GtkAction *x, App *a) { (void)x; sl_about_dialog(a); }
 static void act_now(GtkAction *x, App *a) { (void)x; set_map_jd(a, sl_jd_now()); }
 static void act_limb(GtkAction *x, App *a) { (void)x; find_limb(a, 1); }
@@ -1474,6 +1475,7 @@ static const GtkActionEntry ACTIONS[] = {
     { "Full", GTK_STOCK_FULLSCREEN, N_("_Pantalla completa"), "F11", N_("P o F11; Esc para salir"), G_CALLBACK(act_full) },
     { "Prefs", NULL, N_("_Preferencias…"), NULL, N_("Orientación, observador, sitio, idioma"), G_CALLBACK(act_prefs) },
     { "Relief", NULL, N_("_Relieve fino…"), NULL, N_("Las zonas de relieve de 64 y 128 px/grado: bajarlas o instalar un paquete"), G_CALLBACK(act_relief) },
+    { "Guide", GTK_STOCK_HELP, N_("_Guía de uso"), NULL, NULL, G_CALLBACK(act_guide) },
     { "Keys", NULL, N_("_Teclas"), "F1", NULL, G_CALLBACK(act_keys) },
     { "About", NULL, N_("_Acerca de Selenographia"), NULL, NULL, G_CALLBACK(act_about) },
 };
@@ -1510,7 +1512,7 @@ static const char *UI =
     "<menuitem action='ZoomIn'/><menuitem action='ZoomOut'/><menuitem action='ZoomFit'/><separator/>"
     "<menuitem action='Night'/><menuitem action='Full'/></menu>"
     "<menu action='EditMenu'><menuitem action='Prefs'/><menuitem action='Relief'/></menu>"
-    "<menu action='HelpMenu'><menuitem action='Keys'/><menuitem action='About'/></menu>"
+    "<menu action='HelpMenu'><menuitem action='Guide'/><menuitem action='Keys'/><menuitem action='About'/></menu>"
     "</menubar>"
     "<toolbar name='Tools'><toolitem action='New'/><toolitem action='Import'/><separator/>"
     "<toolitem action='ViewMap'/><toolitem action='ViewImage'/><separator/><toolitem action='Now'/>"

@@ -1,0 +1,64 @@
+# Guide d’utilisation de Selenographia
+
+## Présentation
+
+Selenographia montre la Lune telle qu’elle se présente depuis le site de l’observateur au moment choisi, avec sa phase, sa libration et l’éclairage de son relief, et permet d’enregistrer des observations lunaires avec leurs images et leurs dessins. Tous les calculs sont effectués par le programme et ne nécessitent aucune connexion.
+
+Avant de commencer, il convient d’indiquer le site d’observation dans **Préférences → Préférences**, car la libration et la taille apparente dépendent de la position de l’observateur.
+
+## La carte de la Lune
+
+La vue **Carte** (touche `1`) montre la Lune à l’heure indiquée. La touche `H` la place à l’heure actuelle ; `[` et `]` la déplacent d’une heure, et `{` et `}` d’un jour.
+
+Le menu **Carte** règle ce qui est dessiné : la grille sélénographique (`G`), le terminateur (`T`), les contours des cratères (`K`) et les noms (`B`). L’option **Lune réaliste (LRO)** (`R`) alterne entre la mosaïque photographique et une représentation schématique, plus légère et mieux adaptée à l’impression.
+
+Les noms officiels apparaissent à mesure que la carte est agrandie. Les formations proches du terminateur, aux ombres longues, sont mises en évidence en doré.
+
+Pour reproduire la vue à l’oculaire, `S` place le sud en haut et `E` inverse la carte d’est en ouest, comme le fait un renvoi coudé.
+
+## Recherche et liste de la nuit
+
+La touche `/` ouvre la recherche par nom. Lorsqu’une formation est choisie, la carte se centre sur elle et le bas de la fenêtre indique son type, son diamètre, ses coordonnées, la hauteur du Soleil au-dessus d’elle et les dates de son prochain lever et coucher de Soleil. Ces dates permettent de répéter une observation sous le même éclairage.
+
+La liste des formations à observer réunit celles qui ont le Soleil bas à ce moment, classées par hauteur solaire décroissante.
+
+## Relief fin
+
+Dans **Préférences → Relief fin**, des zones de relief plus détaillé peuvent être téléchargées ou installées à partir d’un paquet. Avec elles, lors d’un agrandissement près du terminateur, les ombres portées des remparts et des pics sont calculées. Le programme ne télécharge ces zones qu’avec l’autorisation de l’utilisateur.
+
+## Observations
+
+La commande **Fichier → Nouvelle observation** (`N`) crée une observation avec sa date et son heure, l’instrument, le site, le seeing, la transparence et des notes. Ces données peuvent être modifiées ensuite dans **Observation → Données de l’observation**. Les instruments se définissent dans **Observation → Instruments**.
+
+Les images s’ajoutent avec **Fichier → Importer des images** (`I`) et les dessins à l’oculaire avec **Importer des dessins** (`D`). Les formats FITS, PNG, JPG, TIFF et BMP sont acceptés. La vue **Image** (touche `2`) montre l’image courante ; `Tab` et `Maj+Tab` permettent de les parcourir.
+
+## Placement d’une image sur la Lune
+
+Pour que le programme identifie les formations d’une image, celle-ci doit être placée sur la Lune. Deux procédés sont possibles :
+
+- **Par le limbe** (`L`) : le programme détecte le bord du disque. C’est le procédé adapté lorsque l’échelle de l’instrument est connue.
+- **Par les formations** (`M`) : on clique sur une formation connue et on choisit son nom. Deux formations suffisent à placer l’image ; trois ou plus permettent aussi de savoir si elle est inversée. C’est le procédé adapté aux dessins et aux images prises avec un téléphone à l’oculaire.
+
+Le bouton droit supprime la marque la plus proche. Une fois l’image placée, les noms des formations s’affichent sur elle, et les coordonnées sélénographiques et la hauteur du Soleil s’affichent sous le pointeur.
+
+La touche `X` compare l’image avec la Lune calculée pour la même heure, superposée ou côte à côte, ce qui aide à reconnaître les petits cratères.
+
+## Scellement et notes
+
+La touche `C` scelle l’observation. Une observation scellée ne peut plus être modifiée ; seules des notes peuvent être ajoutées (`A`), chacune avec sa date. Les fiches des observations peuvent être regroupées par date, instrument ou colongitude.
+
+## Affichage
+
+`V` ou `F12` activent la vision nocturne en rouge ; `P` ou `F11` le plein écran. `+`, `−` et la molette de la souris modifient le grossissement, `0` montre la Lune entière et les flèches déplacent la vue. `Échap` quitte le mode de marquage ou le plein écran.
+
+## Touches
+
+La touche `F1` affiche la liste complète des touches. Les touches d’une seule lettre sont sans effet pendant la saisie dans un champ de texte.
+
+## Emplacement des fichiers
+
+Les observations sont enregistrées dans le dossier de l’utilisateur : sous GNU/Linux et BSD, dans `~/.local/share/selenographia` ; sous Windows, dans `%LOCALAPPDATA%\selenographia`. La langue et le profil de l’observateur sont communs à tous les programmes de la suite.
+
+## Signalement des problèmes
+
+Le programme est en version alpha. Les erreurs ou résultats anormaux peuvent être signalés à info@sculptor-astro.net ou dans le dépôt GitHub, avec une description du problème et, si possible, l’image qui l’a provoqué.
